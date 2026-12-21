@@ -2884,21 +2884,48 @@ section {
   .nav-menu {
     position: fixed;
     top: 0;
-    right: -100%;
-    width: 75%;
+    right: 0;
+    width: min(78vw, 320px);
     height: 100vh;
     background-color: var(--color-white);
     border-left: 1px solid var(--glass-border);
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 3rem;
+    gap: 1.75rem;
     z-index: 998;
-    transition: right 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow-y: auto;
+    transform: translateX(100%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s;
   }
 
   .nav-menu.open {
-    right: 0;
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .nav-container {
+    padding: 0 1.25rem;
+  }
+  .container {
+    padding: 0 1.25rem;
+  }
+  .hero-content,
+  .hero-media-composition,
+  .grid-2 > *,
+  .grid-3 > *,
+  .grid-4 > *,
+  .grid-5 > * {
+    min-width: 0;
+  }
+  .hero-ctas {
+    flex-wrap: wrap;
+  }
+  .package-tier-banner {
+    white-space: normal;
+    text-align: center;
   }
   .btn-nav {
     display: none;
@@ -2957,8 +2984,29 @@ section {
 }
 
 @media (max-width: 480px) {
-  .grid-3, .grid-4 {
+  .grid-3, .grid-4, .grid-5 {
     grid-template-columns: 1fr;
+  }
+  .hero-title-modern {
+    font-size: clamp(2.1rem, 9.5vw, 2.8rem);
+    word-break: break-word;
+  }
+  .section-title {
+    font-size: clamp(1.85rem, 7.5vw, 2.3rem);
+  }
+  .btn {
+    padding: 0.95rem 1.4rem;
+    letter-spacing: 0.1rem;
+  }
+  .category-card {
+    width: min(82vw, 300px);
+    height: 420px;
+  }
+  .cookie-consent-banner {
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+    max-width: none;
   }
   .bento-grid {
     grid-template-columns: 1fr;
@@ -2977,11 +3025,187 @@ section {
     margin-bottom: 1.5rem;
   }
   .contact-form-card {
-    padding: 2rem;
+    padding: 1.5rem;
+  }
+  .testimonial-card {
+    padding: 2rem 1.25rem;
+  }
+  .testimonial-text {
+    font-size: 1.1rem;
   }
   .grid-2-form {
     grid-template-columns: 1fr;
   }
+  .form-actions-step {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .form-actions-step .btn {
+    width: 100%;
+  }
+}
+
+/* Prevent long email/phone text and decorative glows from causing narrow-screen overflow */
+.info-item > div {
+  min-width: 0;
+}
+.info-link,
+.footer a[href^="mailto:"] {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.conversion-cta {
+  overflow: hidden;
+}
+
+/* --- Tablet Responsive Refinements (768px–1024px) --- */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .nav-container {
+    padding: 0 1.5rem;
+  }
+  .nav-menu {
+    gap: 1rem;
+  }
+  .nav-link {
+    font-size: 0.72rem;
+    letter-spacing: 0.08rem;
+  }
+  .btn-nav {
+    padding: 0.6rem 1rem;
+    font-size: 0.7rem;
+  }
+  .grid-5 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hero-container {
+    gap: 2.5rem;
+  }
+  .hero-media-composition {
+    height: 440px;
+  }
+}
+
+/* --- Booking Form Inline Validation & WhatsApp Handoff --- */
+.form-error-summary {
+  background-color: #FFF5F5;
+  border: 1px solid #D64545;
+  color: #8A1F1F;
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  font-size: 0.85rem;
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
+}
+
+.field-error {
+  display: block;
+  color: #A61C1C;
+  font-size: 0.78rem;
+  font-weight: 500;
+  margin-top: 0.4rem;
+}
+
+.form-group input.input-invalid,
+.form-group select.input-invalid,
+.form-group textarea.input-invalid {
+  border-color: #C93B3B !important;
+  background-color: #FFFDFD;
+}
+
+.btn[disabled] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.whatsapp-handoff-note {
+  background-color: #F2F9F4;
+  border: 1px solid rgba(33, 102, 64, 0.35);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.2rem;
+  margin: 1.25rem 0;
+  text-align: left;
+  font-size: 0.88rem;
+  color: #1D4E32;
+  line-height: 1.55;
+}
+
+.whatsapp-handoff-warning {
+  background-color: #FFF9EB;
+  border: 1px solid rgba(165, 128, 27, 0.45);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.15rem;
+  margin: 1rem 0;
+  text-align: left;
+  font-size: 0.85rem;
+  color: #6B4F08;
+  line-height: 1.55;
+}
+
+.whatsapp-message-preview {
+  background-color: var(--color-ivory);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem;
+  margin: 1rem 0 1.25rem 0;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--color-charcoal);
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.handoff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+/* --- Related Services & 404 Page --- */
+.related-links-section {
+  margin-top: 4.5rem;
+  padding-top: 3rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.related-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.related-link-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 1.3rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-champagne);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  color: var(--color-black);
+  font-weight: 500;
+  font-size: 0.92rem;
+  transition: var(--transition-fast);
+}
+
+.related-link-card:hover {
+  border-color: var(--color-gold);
+  color: var(--color-gold-dark);
+  transform: translateY(-2px);
+}
+
+.not-found-section {
+  padding: 11rem 0 7rem 0;
+  text-align: center;
+  background-color: var(--color-ivory);
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
 }
 
 /* ==========================================================================

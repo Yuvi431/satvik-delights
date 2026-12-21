@@ -1,12 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import { 
   Heart, Briefcase, Gift, Sparkles, UtensilsCrossed, Flame, Palette, Calendar, Compass, 
   Award, Gem, Leaf, Eye, Clock, ShieldCheck, Check, ChevronRight, ChevronLeft, 
   ChevronDown, Phone, Mail, MapPin, CalendarDays, MessageSquare, 
   ArrowRight, ArrowLeft, Star, CheckCircle, Menu, X, CircleDot,
-  FileText, Cookie, Coffee, CupSoda, Citrus, Milk, Droplets, Ban
+  FileText, Cookie, Coffee, CupSoda, Citrus, Milk, Droplets, Ban, Copy, ExternalLink
 } from 'lucide-react';
 import satvikLogo from './assets/satvik-logo.png';
+import SeoHead from './components/SeoHead';
+import { PAGE_ROUTES } from './data/seo-config';
+import {
+  validateIndianPhone,
+  validateEmail,
+  getTodayISO,
+  formatWhatsAppEnquiry,
+  buildWhatsAppUrl,
+} from './utils/whatsappEnquiry';
 
 // --- Static Data Mockups ---
 const SERVICES = [
@@ -248,10 +258,14 @@ const BLOG_ARTICLES = [
 
 export default function App() {
   // --- Routing & View States ---
-  // 'home' represents the full landing page. Specific subpages are:
-  // 'about-page', 'services-page', 'wedding', 'corporate', 'birthday', 'private', 
-  // 'buffet', 'live-counters', 'decor', 'planning', 'outdoor', 'blog-1', 'blog-2', 'blog-3'
-  const [currentPage, setCurrentPage] = useState('home');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isHomeRoute = location.pathname === '/';
+  const currentPath = location.pathname;
+  const setCurrentPage = (target) => {
+    const dest = PAGE_ROUTES[target] || (target.startsWith('/') ? target : '/');
+    navigate(dest);
+  };
   const [cookieConsent, setCookieConsent] = useState(() => {
     try {
       return localStorage.getItem('satvik_cookie_consent') || null;
@@ -284,9 +298,6 @@ export default function App() {
   // Parallax / Scroll Variables
   const [scrollY, setScrollY] = useState(0);
 
-  // 3D Perspective Hero Card Rotation
-  const [heroCardRotate, setHeroCardRotate] = useState({ x: 10, y: -15 });
-
   // Lightbox Gallery State
   const [lightbox, setLightbox] = useState({ isOpen: false, index: 0 });
 
@@ -298,11 +309,15 @@ export default function App() {
 
   // Multi-step wizard booking form states
   const [formStep, setFormStep] = useState(1);
-  const [formSuccess, setFormSuccess] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [whatsappHandoff, setWhatsappHandoff] = useState(null);
+  const [copiedEnquiry, setCopiedEnquiry] = useState(false);
   const [formData, setFormData] = useState({
     eventType: '',
     eventDate: '',
     guestCount: '',
+    venue: '',
     diningStyles: [],
     decorRequired: '',
     fullName: '',
@@ -337,7 +352,7 @@ export default function App() {
       setScrollY(window.scrollY);
       setScrolled(window.scrollY > 50);
 
-      if (currentPage === 'home') {
+      if (isHomeRoute) {
         const sections = ['home', 'about', 'services', 'menu', 'beverages', 'packages', 'gallery', 'blog', 'contact'];
         let currentSection = 'home';
         
@@ -356,7 +371,7 @@ export default function App() {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [currentPage]);
+  }, [isHomeRoute]);
 
   // Track Mouse Movement for Custom Cursor
   useEffect(() => {
@@ -369,7 +384,7 @@ export default function App() {
 
   // Initialize Intersection Observers for Counter
   useEffect(() => {
-    if (currentPage !== 'home' || loaderVisible) return;
+    if (!isHomeRoute || loaderVisible) return;
 
     const observerOptions = { threshold: 0.2 };
     const counterObserver = new IntersectionObserver((entries) => {
@@ -418,23 +433,38 @@ export default function App() {
       counterObserver.disconnect();
       revealObserver.disconnect();
     };
-  }, [currentPage, loaderVisible]);
+  }, [isHomeRoute, loaderVisible]);
 
-  // Scroll to top on page switches
+  // Scroll to top or hash section on route changes
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [currentPage]);
+    if (location.hash) {
+      const id = location.hash.replace('#', '');
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [location.pathname, location.hash]);
+
+  // Keyboard support for Lightbox modal (Escape, ArrowLeft, ArrowRight)
+  useEffect(() => {
+    if (!lightbox.isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLightbox(prev => ({ ...prev, isOpen: false }));
+      if (e.key === 'ArrowLeft') {
+        setLightbox(prev => ({ ...prev, index: (prev.index - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length }));
+      }
+      if (e.key === 'ArrowRight') {
+        setLightbox(prev => ({ ...prev, index: (prev.index + 1) % GALLERY_ITEMS.length }));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightbox.isOpen]);
 
   // --- Handlers ---
-  const handleHeroMouseMove = (e) => {
-    const xAxis = (window.innerWidth / 2 - e.clientX) / 25;
-    const yAxis = (window.innerHeight / 2 - e.clientY) / 25;
-    setHeroCardRotate({ x: yAxis, y: xAxis });
-  };
-
-  const handleHeroMouseLeave = () => {
-    setHeroCardRotate({ x: 10, y: -15 });
-  };
 
   const handleCardMouseMove = (e, cardEl) => {
     if (!cardEl) return;
@@ -462,6 +492,13 @@ export default function App() {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    if (formErrors[name]) {
+      setFormErrors(prev => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+    }
   };
 
   const handleCheckboxChange = (e) => {
@@ -479,34 +516,111 @@ export default function App() {
   };
 
   const validateStep = (step) => {
+    const errs = {};
     if (step === 1) {
-      return formData.eventType !== '' && formData.eventDate !== '' && formData.guestCount !== '';
+      if (!formData.eventType) errs.eventType = 'Please select an event type.';
+      if (!formData.eventDate) {
+        errs.eventDate = 'Please select your event date.';
+      } else if (formData.eventDate < getTodayISO()) {
+        errs.eventDate = 'Event date cannot be in the past.';
+      }
+      const guests = Number(formData.guestCount);
+      if (!formData.guestCount || Number.isNaN(guests) || guests < 10) {
+        errs.guestCount = 'Please enter an estimated guest count (minimum 10).';
+      }
     }
     if (step === 2) {
-      return formData.decorRequired !== '';
+      if (!formData.decorRequired) {
+        errs.decorRequired = 'Please choose whether decoration is needed.';
+      }
     }
-    return true;
+    if (step === 3) {
+      if (!formData.fullName.trim() || formData.fullName.trim().length < 2) {
+        errs.fullName = 'Please enter your full name.';
+      }
+      if (!formData.email.trim()) {
+        errs.email = 'Please enter your email address.';
+      } else if (!validateEmail(formData.email)) {
+        errs.email = 'Please enter a valid email address.';
+      }
+      if (!formData.phone.trim()) {
+        errs.phone = 'Please enter your mobile number.';
+      } else if (!validateIndianPhone(formData.phone)) {
+        errs.phone = 'Please enter a valid 10-digit Indian mobile number (e.g. +91 98101 23456).';
+      }
+    }
+    return errs;
   };
 
   const handlePrevStep = () => {
-    setFormStep(prev => prev - 1);
+    setFormErrors({});
+    setFormStep(prev => Math.max(1, prev - 1));
   };
 
   const handleNextStep = () => {
-    if (validateStep(formStep)) {
+    const errs = validateStep(formStep);
+    if (Object.keys(errs).length === 0) {
+      setFormErrors({});
       setFormStep(prev => prev + 1);
     } else {
-      alert("Please fill out all required inputs on this step.");
+      setFormErrors(errs);
     }
   };
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
-    if (formData.fullName && formData.email && formData.phone) {
-      console.log('Bespoke Inquiry Received:', formData);
-      setFormSuccess(true);
-    } else {
-      alert("Please fill out all required inputs.");
+    if (isSubmitting) return;
+
+    const errs1 = validateStep(1);
+    if (Object.keys(errs1).length > 0) {
+      setFormErrors(errs1);
+      setFormStep(1);
+      return;
+    }
+    const errs2 = validateStep(2);
+    if (Object.keys(errs2).length > 0) {
+      setFormErrors(errs2);
+      setFormStep(2);
+      return;
+    }
+    const errs3 = validateStep(3);
+    if (Object.keys(errs3).length > 0) {
+      setFormErrors(errs3);
+      return;
+    }
+
+    setFormErrors({});
+    setIsSubmitting(true);
+
+    const message = formatWhatsAppEnquiry(formData);
+    const url = buildWhatsAppUrl(message);
+
+    // Optional future backend endpoint via env var (not configured unless provided)
+    setTimeout(() => {
+      let popupBlocked = false;
+      try {
+        const opened = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!opened || opened.closed || typeof opened.closed === 'undefined') {
+          popupBlocked = true;
+        }
+      } catch {
+        popupBlocked = true;
+      }
+
+      setWhatsappHandoff({ url, message, popupBlocked });
+      setCopiedEnquiry(false);
+      setIsSubmitting(false);
+    }, 250);
+  };
+
+  const handleCopyEnquiry = async () => {
+    if (!whatsappHandoff?.message) return;
+    try {
+      await navigator.clipboard.writeText(whatsappHandoff.message);
+      setCopiedEnquiry(true);
+      setTimeout(() => setCopiedEnquiry(false), 2500);
+    } catch {
+      setCopiedEnquiry(false);
     }
   };
 
@@ -515,6 +629,7 @@ export default function App() {
       eventType: '',
       eventDate: '',
       guestCount: '',
+      venue: '',
       diningStyles: [],
       decorRequired: '',
       fullName: '',
@@ -522,46 +637,59 @@ export default function App() {
       phone: '',
       customRequests: ''
     });
+    setFormErrors({});
     setFormStep(1);
-    setFormSuccess(false);
+    setWhatsappHandoff(null);
+    setCopiedEnquiry(false);
+    setIsSubmitting(false);
   };
 
-  // Switch navigation pages smoothly
-  const handleNavigation = (target) => {
+  // Switch navigation pages smoothly using real URLs
+  const handleNavigation = (target, e) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
     setIsMobileMenuOpen(false);
-    
-    // Check if target is a home section anchor or a subpage
+
     if (['home', 'about', 'services', 'menu', 'beverages', 'packages', 'gallery', 'blog', 'contact'].includes(target)) {
-      if (currentPage !== 'home') {
-        setCurrentPage('home');
-        // Let state resolve, then scroll
-        setTimeout(() => {
-          const el = document.getElementById(target);
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
+      const hash = target === 'home' ? '' : `#${target}`;
+      if (!isHomeRoute) {
+        navigate(`/${hash}`);
+      } else if (target === 'home') {
+        navigate('/');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         const el = document.getElementById(target);
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       }
       setActiveLink(target);
     } else {
-      setCurrentPage(target);
+      const dest = PAGE_ROUTES[target] || '/';
+      navigate(dest);
       setActiveLink(target);
     }
   };
 
   // --- Subpage Layout Components ---
 
+  // Related occasion & service links for crawlability & cross-navigation
+  const SPECIALTY_SERVICES = [
+    { id: 'planning', label: 'Complete Event Planning' },
+    { id: 'reception', label: 'Reception Catering & Welcome Lounges' },
+    { id: 'engagement', label: 'Roka & Ring Ceremony Catering' },
+    { id: 'anniversary', label: 'Anniversary Event Catering' },
+    { id: 'festival', label: 'Festival & Community Puja Catering' },
+    { id: 'private-dinner', label: 'Griha Pravesh & Puja Feast' },
+  ];
+
   // Dedicated Detailed About Page
   const renderAboutPage = () => (
     <section className="about-page-view" style={{ padding: '10rem 0 6rem 0' }}>
       <div className="container">
-        <button className="btn btn-outline-dark btn-sm mb-4" onClick={() => setCurrentPage('home')} style={{ marginBottom: '2.5rem' }}>
+        <Link className="btn btn-outline-dark btn-sm mb-4" to="/" style={{ marginBottom: '2.5rem' }}>
           <ArrowLeft size={16} /> Return to Home
-        </button>
+        </Link>
         
         <span className="section-tag">OUR TRADITION &amp; HERITAGE</span>
-        <h2 className="section-title">The Tradition of Satvik Delights</h2>
+        <h1 className="section-title">The Tradition of Satvik Delights</h1>
         <p className="section-lead" style={{ margin: '0 0 4rem 0' }}>Bringing family joy and rich Indian culinary traditions to life with 100% pure vegetarian catering.</p>
 
         <div className="grid-2" style={{ marginBottom: '6rem' }}>
@@ -611,26 +739,26 @@ export default function App() {
   const renderServicesPage = () => (
     <section className="services-page-view" style={{ padding: '10rem 0 6rem 0', backgroundColor: 'var(--color-ivory)' }}>
       <div className="container">
-        <button className="btn btn-outline-dark btn-sm mb-4" onClick={() => setCurrentPage('home')} style={{ marginBottom: '2.5rem' }}>
+        <Link className="btn btn-outline-dark btn-sm mb-4" to="/" style={{ marginBottom: '2.5rem' }}>
           <ArrowLeft size={16} /> Return to Home
-        </button>
+        </Link>
         
         <span className="section-tag">OUR SERVICES</span>
-        <h2 className="section-title">Catering &amp; Event Services</h2>
-        <p className="section-lead" style={{ margin: '0 0 4rem 0' }}>Explore our complete range of traditional Indian catering and event decoration services for weddings, family functions, and corporate meets.</p>
+        <h1 className="section-title">Catering &amp; Event Services in Jaipur</h1>
+        <p className="section-lead" style={{ margin: '0 0 4rem 0' }}>Explore our complete range of pure vegetarian Indian catering, non-alcoholic drink counters, and event decoration services for weddings, family functions, and corporate meets.</p>
 
         <div className="grid-3">
           {SERVICES.map(service => {
             let cardRef = null;
             return (
-              <div 
-                key={service.id} 
+              <Link
+                key={service.id}
+                to={PAGE_ROUTES[service.id]}
                 ref={el => cardRef = el}
                 className="service-card"
                 style={{ backgroundColor: 'var(--color-white)' }}
                 onMouseMove={(e) => handleCardMouseMove(e, cardRef)}
                 onMouseLeave={() => handleCardMouseLeave(cardRef)}
-                onClick={() => setCurrentPage(service.id)}
               >
                 <div className="card-img-holder">
                   <img src={service.img} alt={service.title} />
@@ -639,13 +767,25 @@ export default function App() {
                   <div className="service-icon"><service.icon /></div>
                   <h3>{service.title}</h3>
                   <p>{service.desc}</p>
-                  <button className="card-cta" style={{ cursor: 'pointer' }}>
+                  <span className="card-cta">
                     View Details <ChevronRight />
-                  </button>
+                  </span>
                 </div>
-              </div>
+              </Link>
             );
           })}
+        </div>
+
+        <div className="related-links-section">
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.8rem', color: 'var(--color-black)' }}>More Occasions &amp; Specialty Services</h2>
+          <div className="related-links-grid">
+            {SPECIALTY_SERVICES.map(item => (
+              <Link key={item.id} to={PAGE_ROUTES[item.id]} className="related-link-card">
+                <span>{item.label}</span>
+                <ChevronRight size={18} />
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -655,18 +795,18 @@ export default function App() {
   const renderServiceDetailView = (id, title, img, detailText, points) => (
     <section className="service-detail-view" style={{ padding: '10rem 0 6rem 0' }}>
       <div className="container">
-        <button className="btn btn-outline-dark btn-sm" onClick={() => setCurrentPage('home')} style={{ marginBottom: '2.5rem' }}>
-          <ArrowLeft size={16} /> Return to Home
-        </button>
+        <Link className="btn btn-outline-dark btn-sm" to="/services" style={{ marginBottom: '2.5rem' }}>
+          <ArrowLeft size={16} /> Back to All Services
+        </Link>
 
         <div className="grid-2">
           <div>
             <span className="section-tag">SERVICE DETAILS</span>
-            <h2 className="section-title">{title}</h2>
+            <h1 className="section-title">{title}</h1>
             <p className="section-desc">{detailText}</p>
             
             <div style={{ marginTop: '2rem' }}>
-              <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', marginBottom: '1rem', color: 'var(--color-black)' }}>What is Included:</h4>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', marginBottom: '1rem', color: 'var(--color-black)' }}>What is Included:</h2>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
                 {points.map((pt, i) => (
                   <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', fontSize: '0.95rem' }}>
@@ -676,16 +816,51 @@ export default function App() {
               </ul>
             </div>
 
-            <div style={{ marginTop: '3rem' }}>
-              <a href="#contact" className="btn btn-gold btn-glow" onClick={() => handleNavigation('contact')}>
+            <div style={{ marginTop: '3rem', display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
+              <a href="/#contact" className="btn btn-gold btn-glow" onClick={(e) => handleNavigation('contact', e)}>
                 Book This Service
+              </a>
+              <a href="/#menu" className="btn btn-outline-dark" onClick={(e) => handleNavigation('menu', e)}>
+                Explore Pure Veg Menu
               </a>
             </div>
           </div>
 
           <div style={{ position: 'relative' }}>
-            <img src={img} alt={title} style={{ borderRadius: '16px', boxShadow: '0 20px 40px rgba(0,0,0,0.06)', border: '1px solid rgba(0,0,0,0.04)', width: '100%', height: '500px', objectFit: 'cover' }} />
+            <img src={img} alt={`${title} by Satvik Delights Jaipur`} style={{ borderRadius: '16px', boxShadow: '0 20px 40px rgba(0,0,0,0.06)', border: '1px solid rgba(0,0,0,0.04)', width: '100%', height: '500px', objectFit: 'cover' }} />
           </div>
+        </div>
+
+        <div className="related-links-section">
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.6rem', color: 'var(--color-black)' }}>Explore Related Services</h2>
+          <div className="related-links-grid">
+            {[...SERVICES.map(s => ({ id: s.id, label: s.title })), ...SPECIALTY_SERVICES]
+              .filter(s => s.id !== id)
+              .slice(0, 6)
+              .map(item => (
+                <Link key={item.id} to={PAGE_ROUTES[item.id]} className="related-link-card">
+                  <span>{item.label}</span>
+                  <ChevronRight size={18} />
+                </Link>
+              ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+
+  // Branded 404 Not Found Page
+  const renderNotFoundPage = () => (
+    <section className="not-found-section">
+      <div className="container" style={{ maxWidth: '640px' }}>
+        <span className="section-tag">ERROR 404</span>
+        <h1 className="section-title">Page Not Found</h1>
+        <p className="section-desc">
+          The page you are looking for may have moved or does not exist. Explore our pure vegetarian catering services, food menu, and non-alcoholic beverage counters below.
+        </p>
+        <div className="handoff-actions">
+          <Link to="/" className="btn btn-gold">Return to Home</Link>
+          <Link to="/services" className="btn btn-outline-dark">Explore Services</Link>
         </div>
       </div>
     </section>
@@ -694,17 +869,17 @@ export default function App() {
   // Individual Blog Article View
   const renderBlogDetailView = (id) => {
     const article = BLOG_ARTICLES.find(a => a.id === id);
-    if (!article) return null;
+    if (!article) return renderNotFoundPage();
 
     return (
       <section className="blog-detail-view" style={{ padding: '10rem 0 6rem 0' }}>
         <div className="container" style={{ maxWidth: '800px' }}>
-          <button className="btn btn-outline-dark btn-sm" onClick={() => setCurrentPage('home')} style={{ marginBottom: '2.5rem' }}>
-            <ArrowLeft size={16} /> Return to Home
-          </button>
+          <Link className="btn btn-outline-dark btn-sm" to="/#blog" style={{ marginBottom: '2.5rem' }}>
+            <ArrowLeft size={16} /> Back to Insights
+          </Link>
 
           <span className="section-tag">{article.date}</span>
-          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '3rem', color: 'var(--color-black)', margin: '1rem 0 2rem 0', lineHeight: '1.2' }}>{article.title}</h1>
+          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2rem, 5vw, 3rem)', color: 'var(--color-black)', margin: '1rem 0 2rem 0', lineHeight: '1.2' }}>{article.title}</h1>
           
           <img src={article.img} alt={article.title} style={{ width: '100%', height: '400px', objectFit: 'cover', borderRadius: '16px', marginBottom: '3rem' }} />
           
@@ -715,6 +890,10 @@ export default function App() {
               "Good food brings families together. When guests eat with a smile and give their blessings, that is our true reward."
             </blockquote>
             <p>To book catering or discuss a customized pure vegetarian food menu for your wedding, reception, or family function, please contact our team today.</p>
+            <div style={{ marginTop: '2.5rem', display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
+              <a href="/#contact" className="btn btn-gold" onClick={(e) => handleNavigation('contact', e)}>Request a Quote</a>
+              <Link to="/services" className="btn btn-outline-dark">Explore Catering Services</Link>
+            </div>
           </div>
         </div>
       </section>
@@ -1027,30 +1206,24 @@ export default function App() {
           <div className="legal-section">
             <h3><span className="legal-section-num">1</span> What is a Cookie?</h3>
             <p>
-              A cookie is a small text file saved on your computer, tablet, or smartphone when you visit a website. Cookies allow the website to recognize your device and remember your settings (such as dark mode preference or keeping an inquiry form filled while you browse), making your visit faster and more convenient.
+              A cookie (or local browser storage item) is a small text entry saved on your device when you visit a website. It helps remember simple choices so your visit is smoother and the consent banner does not keep reappearing.
             </p>
           </div>
 
           <div className="legal-section">
-            <h3><span className="legal-section-num">2</span> How We Use Cookies</h3>
-            <p>We use only limited and essential cookies on this website. Here is how they work:</p>
+            <h3><span className="legal-section-num">2</span> How We Use Browser Storage</h3>
+            <p>We keep browser storage strictly minimal:</p>
             <ul className="legal-list">
               <li>
                 <CheckCircle size={16} />
                 <div>
-                  <strong>Essential &amp; Preference Cookies:</strong> These cookies remember your display choices (such as whether you turned on Dark Mode) and store your cookie consent preference so the cookie banner does not keep bothering you.
+                  <strong>Essential Consent Preference:</strong> We store your cookie consent choice (<code>satvik_cookie_consent</code>) in your browser's local storage so the consent banner respects your choice on future visits.
                 </div>
               </li>
               <li>
                 <CheckCircle size={16} />
                 <div>
-                  <strong>Inquiry Form Session Storage:</strong> When you navigate between steps in our booking inquiry wizard, local browser storage temporarily keeps your selected event type and guest count so you do not have to retype them if you navigate back.
-                </div>
-              </li>
-              <li>
-                <CheckCircle size={16} />
-                <div>
-                  <strong>Anonymous Performance Analytics:</strong> These help us understand which of our catering services (such as Wedding Catering or Live Chaat counters) are most popular so we can improve our menu offerings.
+                  <strong>No Hidden Tracking:</strong> We do not store your booking form entries in cookies or send them to third-party advertising trackers. Form details stay only in temporary page memory until you choose to open WhatsApp.
                 </div>
               </li>
             </ul>
@@ -1089,6 +1262,8 @@ export default function App() {
 
   return (
     <>
+      <SeoHead isNotFound={!(currentPath in { '/': 1, ...Object.fromEntries(Object.values(PAGE_ROUTES).map(v => [v, 1])) })} />
+
       {/* Custom Luxury Cursor */}
       <div 
         className={`custom-cursor ${cursorHover ? 'hover' : ''}`}
@@ -1115,87 +1290,87 @@ export default function App() {
       {/* Header Navigation */}
       <header className={`header ${scrolled ? 'scrolled' : ''}`}>
         <div className="nav-container">
-          <a href="#" className="brand-logo" onClick={(e) => { e.preventDefault(); handleNavigation('home'); }} onMouseEnter={() => setCursorHover(true)} onMouseLeave={() => setCursorHover(false)} aria-label="Satvik Delights - Events & Caterer">
+          <Link to="/" className="brand-logo" onClick={() => setIsMobileMenuOpen(false)} onMouseEnter={() => setCursorHover(true)} onMouseLeave={() => setCursorHover(false)} aria-label="Satvik Delights - Events & Caterer">
             <img src={satvikLogo} alt="Satvik Delights - Events & Caterer" className="logo-img" />
-          </a>
+          </Link>
           
-          <nav className={`nav-menu ${isMobileMenuOpen ? 'open' : ''}`}>
+          <nav className={`nav-menu ${isMobileMenuOpen ? 'open' : ''}`} aria-label="Primary Navigation">
             <a 
-              href="#home" 
-              className={`nav-link ${activeLink === 'home' ? 'active' : ''}`}
-              onClick={() => handleNavigation('home')}
+              href="/" 
+              className={`nav-link ${isHomeRoute && activeLink === 'home' ? 'active' : ''}`}
+              onClick={(e) => handleNavigation('home', e)}
               onMouseEnter={() => setCursorHover(true)} 
               onMouseLeave={() => setCursorHover(false)}
             >
               Home
             </a>
-            <a 
-              href="#about" 
-              className={`nav-link ${activeLink === 'about' || currentPage === 'about-page' ? 'active' : ''}`}
-              onClick={() => handleNavigation('about-page')}
+            <Link 
+              to="/about" 
+              className={`nav-link ${currentPath === '/about' ? 'active' : ''}`}
+              onClick={() => setIsMobileMenuOpen(false)}
               onMouseEnter={() => setCursorHover(true)} 
               onMouseLeave={() => setCursorHover(false)}
             >
               About
-            </a>
-            <a 
-              href="#services" 
-              className={`nav-link ${activeLink === 'services' || currentPage === 'services-page' ? 'active' : ''}`}
-              onClick={() => handleNavigation('services-page')}
+            </Link>
+            <Link 
+              to="/services" 
+              className={`nav-link ${currentPath === '/services' ? 'active' : ''}`}
+              onClick={() => setIsMobileMenuOpen(false)}
               onMouseEnter={() => setCursorHover(true)} 
               onMouseLeave={() => setCursorHover(false)}
             >
               Services
-            </a>
+            </Link>
             <a 
-              href="#menu" 
-              className={`nav-link ${activeLink === 'menu' ? 'active' : ''}`}
-              onClick={() => handleNavigation('menu')}
+              href="/#menu" 
+              className={`nav-link ${isHomeRoute && activeLink === 'menu' ? 'active' : ''}`}
+              onClick={(e) => handleNavigation('menu', e)}
               onMouseEnter={() => setCursorHover(true)} 
               onMouseLeave={() => setCursorHover(false)}
             >
               Menu
             </a>
             <a 
-              href="#beverages" 
-              className={`nav-link ${activeLink === 'beverages' ? 'active' : ''}`}
-              onClick={() => handleNavigation('beverages')}
+              href="/#beverages" 
+              className={`nav-link ${isHomeRoute && activeLink === 'beverages' ? 'active' : ''}`}
+              onClick={(e) => handleNavigation('beverages', e)}
               onMouseEnter={() => setCursorHover(true)} 
               onMouseLeave={() => setCursorHover(false)}
             >
               Drinks
             </a>
             <a 
-              href="#packages" 
-              className={`nav-link ${activeLink === 'packages' ? 'active' : ''}`}
-              onClick={() => handleNavigation('packages')}
+              href="/#packages" 
+              className={`nav-link ${isHomeRoute && activeLink === 'packages' ? 'active' : ''}`}
+              onClick={(e) => handleNavigation('packages', e)}
               onMouseEnter={() => setCursorHover(true)} 
               onMouseLeave={() => setCursorHover(false)}
             >
               Packages
             </a>
             <a 
-              href="#gallery" 
-              className={`nav-link ${activeLink === 'gallery' ? 'active' : ''}`}
-              onClick={() => handleNavigation('gallery')}
+              href="/#gallery" 
+              className={`nav-link ${isHomeRoute && activeLink === 'gallery' ? 'active' : ''}`}
+              onClick={(e) => handleNavigation('gallery', e)}
               onMouseEnter={() => setCursorHover(true)} 
               onMouseLeave={() => setCursorHover(false)}
             >
               Gallery
             </a>
             <a 
-              href="#blog" 
-              className={`nav-link ${activeLink === 'blog' || currentPage.startsWith('blog-') ? 'active' : ''}`}
-              onClick={() => handleNavigation('blog')}
+              href="/#blog" 
+              className={`nav-link ${(isHomeRoute && activeLink === 'blog') || currentPath.startsWith('/blog/') ? 'active' : ''}`}
+              onClick={(e) => handleNavigation('blog', e)}
               onMouseEnter={() => setCursorHover(true)} 
               onMouseLeave={() => setCursorHover(false)}
             >
               Insights
             </a>
             <a 
-              href="#contact" 
-              className={`nav-link ${activeLink === 'contact' ? 'active' : ''}`}
-              onClick={() => handleNavigation('contact')}
+              href="/#contact" 
+              className={`nav-link ${isHomeRoute && activeLink === 'contact' ? 'active' : ''}`}
+              onClick={(e) => handleNavigation('contact', e)}
               onMouseEnter={() => setCursorHover(true)} 
               onMouseLeave={() => setCursorHover(false)}
             >
@@ -1208,11 +1383,13 @@ export default function App() {
               Call Now
             </a>
             <button 
+              type="button"
               className="mobile-toggle" 
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               onMouseEnter={() => setCursorHover(true)} 
               onMouseLeave={() => setCursorHover(false)}
               aria-label="Toggle Menu"
+              aria-expanded={isMobileMenuOpen}
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -1220,8 +1397,9 @@ export default function App() {
         </div>
       </header>
 
-      {/* --- Dynamic Content Rendering (Routing) --- */}
-      {currentPage === 'home' && (
+      {/* --- URL-Based Routing --- */}
+      <Routes>
+        <Route path="/" element={
         <>
           {/* Redesigned Hero Section (Ultra-Modern Premium Layout) */}
           <section className="hero-section" id="home">
@@ -1780,10 +1958,12 @@ export default function App() {
 
           {/* Lightbox Modal */}
           {lightbox.isOpen && (
-            <div className="lightbox active" onClick={() => setLightbox(prev => ({ ...prev, isOpen: false }))}>
-              <button className="lightbox-close" onClick={() => setLightbox(prev => ({ ...prev, isOpen: false }))}>&times;</button>
+            <div className="lightbox active" role="dialog" aria-modal="true" aria-label={GALLERY_ITEMS[lightbox.index].title} onClick={() => setLightbox(prev => ({ ...prev, isOpen: false }))}>
+              <button type="button" className="lightbox-close" aria-label="Close gallery" onClick={() => setLightbox(prev => ({ ...prev, isOpen: false }))}>&times;</button>
               <button 
+                type="button"
                 className="lightbox-nav lightbox-prev" 
+                aria-label="Previous photo"
                 onClick={(e) => { e.stopPropagation(); handleLightboxNav(-1); }}
                 onMouseEnter={() => setCursorHover(true)} 
                 onMouseLeave={() => setCursorHover(false)}
@@ -1795,7 +1975,9 @@ export default function App() {
                 <p className="lightbox-caption">{GALLERY_ITEMS[lightbox.index].title}</p>
               </div>
               <button 
+                type="button"
                 className="lightbox-nav lightbox-next" 
+                aria-label="Next photo"
                 onClick={(e) => { e.stopPropagation(); handleLightboxNav(1); }}
                 onMouseEnter={() => setCursorHover(true)} 
                 onMouseLeave={() => setCursorHover(false)}
@@ -1924,7 +2106,9 @@ export default function App() {
                 {FAQS.map((faq, idx) => (
                   <div key={idx} className={`faq-item ${faqIdx === idx ? 'active' : ''}`}>
                     <button 
+                      type="button"
                       className="faq-trigger" 
+                      aria-expanded={faqIdx === idx}
                       onClick={() => setFaqIdx(prev => prev === idx ? null : idx)}
                       onMouseEnter={() => setCursorHover(true)} 
                       onMouseLeave={() => setCursorHover(false)}
@@ -2048,17 +2232,31 @@ export default function App() {
               {/* Booking Form Wizard */}
               <div className="contact-form-card" id="formCard">
                 <h3 className="form-title">Book Catering &amp; Events</h3>
-                <p className="form-subtitle">Fill in your event details below to get a quick callback and quote.</p>
+                <p className="form-subtitle">Fill in your event details below — we will format your enquiry for WhatsApp (+91 94133 45428) so you can send it instantly.</p>
                 
-                {!formSuccess ? (
-                  <form onSubmit={handleFormSubmit}>
+                {!whatsappHandoff ? (
+                  <form onSubmit={handleFormSubmit} noValidate>
+                    {Object.keys(formErrors).length > 0 && (
+                      <div className="form-error-summary" role="alert">
+                        Please fix the highlighted field{Object.keys(formErrors).length > 1 ? 's' : ''} before continuing.
+                      </div>
+                    )}
+
                     {/* Step 1: Event Details */}
                     <div className={`form-step ${formStep === 1 ? 'active' : ''}`}>
                       <div className="step-badge">Step 1 of 3: Event Details</div>
                       
                       <div className="form-group">
                         <label htmlFor="eventType">What event are you planning? *</label>
-                        <select id="eventType" name="eventType" value={formData.eventType} onChange={handleInputChange} required>
+                        <select
+                          id="eventType"
+                          name="eventType"
+                          value={formData.eventType}
+                          onChange={handleInputChange}
+                          className={formErrors.eventType ? 'input-invalid' : ''}
+                          aria-invalid={Boolean(formErrors.eventType)}
+                          required
+                        >
                           <option value="" disabled>Select event type...</option>
                           <option value="wedding">Wedding &amp; Engagements</option>
                           <option value="birthday">Birthday Parties</option>
@@ -2067,17 +2265,53 @@ export default function App() {
                           <option value="buffet">Catering Service (Royal Buffet &amp; Live Stalls)</option>
                           <option value="other">Other Family Celebration</option>
                         </select>
+                        {formErrors.eventType && <span className="field-error" role="alert">{formErrors.eventType}</span>}
                       </div>
 
                       <div className="grid-2-form">
                         <div className="form-group">
                           <label htmlFor="eventDate">Event Date *</label>
-                          <input type="date" id="eventDate" name="eventDate" value={formData.eventDate} onChange={handleInputChange} required />
+                          <input
+                            type="date"
+                            id="eventDate"
+                            name="eventDate"
+                            min={getTodayISO()}
+                            value={formData.eventDate}
+                            onChange={handleInputChange}
+                            className={formErrors.eventDate ? 'input-invalid' : ''}
+                            aria-invalid={Boolean(formErrors.eventDate)}
+                            required
+                          />
+                          {formErrors.eventDate && <span className="field-error" role="alert">{formErrors.eventDate}</span>}
                         </div>
                         <div className="form-group">
                           <label htmlFor="guestCount">Estimated Guests *</label>
-                          <input type="number" id="guestCount" name="guestCount" placeholder="e.g. 250" min="10" value={formData.guestCount} onChange={handleInputChange} required />
+                          <input
+                            type="number"
+                            id="guestCount"
+                            name="guestCount"
+                            placeholder="e.g. 250"
+                            min="10"
+                            value={formData.guestCount}
+                            onChange={handleInputChange}
+                            className={formErrors.guestCount ? 'input-invalid' : ''}
+                            aria-invalid={Boolean(formErrors.guestCount)}
+                            required
+                          />
+                          {formErrors.guestCount && <span className="field-error" role="alert">{formErrors.guestCount}</span>}
                         </div>
+                      </div>
+
+                      <div className="form-group">
+                        <label htmlFor="venue">Venue / Location (Optional)</label>
+                        <input
+                          type="text"
+                          id="venue"
+                          name="venue"
+                          placeholder="e.g. Vaishali Nagar / Janta Colony, Jaipur"
+                          value={formData.venue}
+                          onChange={handleInputChange}
+                        />
                       </div>
 
                       <button 
@@ -2118,12 +2352,21 @@ export default function App() {
 
                       <div className="form-group">
                         <label htmlFor="decorRequired">Do you also need flower and stage decoration? *</label>
-                        <select id="decorRequired" name="decorRequired" value={formData.decorRequired} onChange={handleInputChange} required>
+                        <select
+                          id="decorRequired"
+                          name="decorRequired"
+                          value={formData.decorRequired}
+                          onChange={handleInputChange}
+                          className={formErrors.decorRequired ? 'input-invalid' : ''}
+                          aria-invalid={Boolean(formErrors.decorRequired)}
+                          required
+                        >
                           <option value="" disabled>Choose option...</option>
                           <option value="yes">Yes, need full flower decoration and stage setup</option>
                           <option value="no">No, catering food only</option>
                           <option value="discuss">Will discuss on phone call</option>
                         </select>
+                        {formErrors.decorRequired && <span className="field-error" role="alert">{formErrors.decorRequired}</span>}
                       </div>
 
                       <div className="form-actions-step">
@@ -2154,23 +2397,56 @@ export default function App() {
 
                       <div className="form-group">
                         <label htmlFor="fullName">Your Full Name *</label>
-                        <input type="text" id="fullName" name="fullName" placeholder="e.g. Rajesh Sharma" value={formData.fullName} onChange={handleInputChange} required />
+                        <input
+                          type="text"
+                          id="fullName"
+                          name="fullName"
+                          placeholder="e.g. Rajesh Sharma"
+                          value={formData.fullName}
+                          onChange={handleInputChange}
+                          className={formErrors.fullName ? 'input-invalid' : ''}
+                          aria-invalid={Boolean(formErrors.fullName)}
+                          required
+                        />
+                        {formErrors.fullName && <span className="field-error" role="alert">{formErrors.fullName}</span>}
                       </div>
 
                       <div className="grid-2-form">
                         <div className="form-group">
                           <label htmlFor="email">Email Address *</label>
-                          <input type="email" id="email" name="email" placeholder="e.g. rajesh.sharma@gmail.com" value={formData.email} onChange={handleInputChange} required />
+                          <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="e.g. rajesh.sharma@gmail.com"
+                            value={formData.email}
+                            onChange={handleInputChange}
+                            className={formErrors.email ? 'input-invalid' : ''}
+                            aria-invalid={Boolean(formErrors.email)}
+                            required
+                          />
+                          {formErrors.email && <span className="field-error" role="alert">{formErrors.email}</span>}
                         </div>
                         <div className="form-group">
-                          <label htmlFor="phone">Phone Number *</label>
-                          <input type="tel" id="phone" name="phone" placeholder="e.g. +91 98101 23456" value={formData.phone} onChange={handleInputChange} required />
+                          <label htmlFor="phone">Indian Mobile Number *</label>
+                          <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            placeholder="e.g. +91 98101 23456"
+                            value={formData.phone}
+                            onChange={handleInputChange}
+                            className={formErrors.phone ? 'input-invalid' : ''}
+                            aria-invalid={Boolean(formErrors.phone)}
+                            required
+                          />
+                          {formErrors.phone && <span className="field-error" role="alert">{formErrors.phone}</span>}
                         </div>
                       </div>
 
                       <div className="form-group">
                         <label htmlFor="customRequests">Special Food Requests (Jain food, no onion-garlic, live sweets, etc.)</label>
-                        <textarea id="customRequests" name="customRequests" placeholder="Write any specific requirements like Jain food, extra live counters, or venue details..." rows="3" value={formData.customRequests} onChange={handleInputChange}></textarea>
+                        <textarea id="customRequests" name="customRequests" placeholder="Write any specific requirements like Jain food, extra live counters, or menu preferences..." rows="3" value={formData.customRequests} onChange={handleInputChange}></textarea>
                       </div>
 
                       <div className="form-actions-step">
@@ -2178,6 +2454,7 @@ export default function App() {
                           type="button" 
                           className="btn btn-outline-dark btn-prev" 
                           onClick={handlePrevStep}
+                          disabled={isSubmitting}
                           onMouseEnter={() => setCursorHover(true)} 
                           onMouseLeave={() => setCursorHover(false)}
                         >
@@ -2186,161 +2463,194 @@ export default function App() {
                         <button 
                           type="submit" 
                           className="btn btn-gold btn-glow"
+                          disabled={isSubmitting}
                           onMouseEnter={() => setCursorHover(true)} 
                           onMouseLeave={() => setCursorHover(false)}
                         >
-                          Send Inquiry <Check />
+                          {isSubmitting ? 'Preparing WhatsApp...' : 'Continue to WhatsApp'} <MessageSquare size={16} />
                         </button>
                       </div>
                     </div>
                   </form>
                 ) : (
-                  <div className="form-success-message active">
-                    <div className="success-icon"><CheckCircle /></div>
-                    <h3>Inquiry Received! Dhanyawaad!</h3>
-                    <p>Thank you for reaching out to Satvik Delights. Our event coordinator will call you shortly to discuss your menu and share complete details.</p>
-                    <button 
-                      type="button" 
-                      className="btn btn-gold btn-sm" 
-                      onClick={resetForm}
-                      onMouseEnter={() => setCursorHover(true)} 
-                      onMouseLeave={() => setCursorHover(false)}
-                    >
-                      Send Another Inquiry
-                    </button>
+                  <div className="form-success-message active" role="status">
+                    <div className="success-icon"><MessageSquare /></div>
+                    <h3>Enquiry Ready for WhatsApp</h3>
+
+                    <div className="whatsapp-handoff-note">
+                      <strong>One final step:</strong> Your enquiry has <strong>not</strong> been sent automatically. Please press the <strong>Send</strong> button inside WhatsApp (+91 94133 45428) to deliver your enquiry to our team.
+                    </div>
+
+                    {whatsappHandoff.popupBlocked && (
+                      <div className="whatsapp-handoff-warning" role="alert">
+                        Your browser blocked the WhatsApp popup automatically. Please use the <strong>Open WhatsApp</strong> button below, or copy the message and send it manually to +91 94133 45428.
+                      </div>
+                    )}
+
+                    <pre className="whatsapp-message-preview">{whatsappHandoff.message}</pre>
+
+                    <div className="handoff-actions">
+                      <a
+                        href={whatsappHandoff.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-gold btn-sm"
+                      >
+                        <ExternalLink size={15} /> Open WhatsApp
+                      </a>
+                      <button
+                        type="button"
+                        className="btn btn-outline-dark btn-sm"
+                        onClick={handleCopyEnquiry}
+                      >
+                        <Copy size={15} /> {copiedEnquiry ? 'Copied!' : 'Copy Message'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={resetForm}
+                      >
+                        Edit / New Enquiry
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
             </div>
           </section>
         </>
-      )}
+        } />
 
-      {/* Render Dedicated Subpages */}
-      {currentPage === 'about-page' && renderAboutPage()}
-      {currentPage === 'services-page' && renderServicesPage()}
+        {/* Dedicated Overview Pages */}
+        <Route path="/about" element={renderAboutPage()} />
+        <Route path="/services" element={renderServicesPage()} />
 
-      {/* Service Detail Subpages */}
-      {currentPage === 'wedding' && renderServiceDetailView(
-        'wedding', 
-        'Indian Wedding Catering & Royal Feasts', 
-        'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=1200',
-        'Your wedding is a once-in-a-lifetime celebration. At Satvik Delights, we prepare 100% pure vegetarian royal Indian wedding feasts with pure desi ghee, fresh ingredients, and traditional hospitality. From Kesar Thandai welcome drinks to midnight snacks, our team serves delicious food that will delight your family and guests.',
-        ['100% Pure Desi Ghee vegetarian food (Jain option included)', 'Menu tasting session for your family', 'Dedicated wedding catering manager on site', 'Non-alcoholic mocktails, fresh juices, lassi & kesar thandai counters']
-      )}
+        {/* Individual SEO Service Detail Routes */}
+        <Route path="/wedding-catering" element={renderServiceDetailView(
+          'wedding', 
+          'Indian Wedding Catering & Royal Feasts', 
+          'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=1200',
+          'Your wedding is a once-in-a-lifetime celebration. At Satvik Delights, we prepare 100% pure vegetarian royal Indian wedding feasts with pure desi ghee, fresh ingredients, and traditional hospitality. From Kesar Thandai welcome drinks to midnight snacks, our team serves delicious food that will delight your family and guests.',
+          ['100% Pure Desi Ghee vegetarian food (Jain option included)', 'Menu tasting session for your family', 'Dedicated wedding catering manager on site', 'Non-alcoholic mocktails, fresh juices, lassi & kesar thandai counters']
+        )} />
 
-      {currentPage === 'corporate' && renderServiceDetailView(
-        'corporate', 
-        'Corporate Events & Office Meets', 
-        'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&q=80&w=1200',
-        'Serve hot, clean, and delicious pure vegetarian food at your office conferences, annual meetings, and team gatherings. We set up timely buffets with fresh breads, paneer gravies, snacks, kulhad chai, and sweets.',
-        ['Punctual setup and quick buffet lines', 'Clean, hygienic, and fresh pure veg preparation', 'Special high-tea, coffee, cold drinks & snack packages', 'Professional catering manager to manage everything']
-      )}
+        <Route path="/corporate-catering" element={renderServiceDetailView(
+          'corporate', 
+          'Corporate Events & Office Meets', 
+          'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&q=80&w=1200',
+          'Serve hot, clean, and delicious pure vegetarian food at your office conferences, annual meetings, and team gatherings. We set up timely buffets with fresh breads, paneer gravies, snacks, kulhad chai, and sweets.',
+          ['Punctual setup and quick buffet lines', 'Clean, hygienic, and fresh pure veg preparation', 'Special high-tea, coffee, cold drinks & snack packages', 'Professional catering manager to manage everything']
+        )} />
 
-      {currentPage === 'birthday' && renderServiceDetailView(
-        'birthday', 
-        'Birthday Parties & Family Celebrations', 
-        'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&q=80&w=1200',
-        'Celebrate birthdays and family milestones with fun live pure-veg food stalls! Enjoy hot pav bhaji, crispy Margherita pizzas, veg noodles, fresh jalebi, chaat counters, milkshakes, mocktails, and eggless designer cakes.',
-        ['Eggless custom birthday cakes and sweet dessert table', 'Live food stalls with chaat, pizza, pav bhaji, and veg noodles', 'Chocolate & strawberry shakes plus 0% alcohol mocktails', 'Colorful balloon and flower backdrop decoration']
-      )}
+        <Route path="/birthday-catering" element={renderServiceDetailView(
+          'birthday', 
+          'Birthday Parties & Family Celebrations', 
+          'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&q=80&w=1200',
+          'Celebrate birthdays and family milestones with fun live pure-veg food stalls! Enjoy hot pav bhaji, crispy Margherita pizzas, veg noodles, fresh jalebi, chaat counters, milkshakes, mocktails, and eggless designer cakes.',
+          ['Eggless custom birthday cakes and sweet dessert table', 'Live food stalls with chaat, pizza, pav bhaji, and veg noodles', 'Chocolate & strawberry shakes plus 0% alcohol mocktails', 'Colorful balloon and flower backdrop decoration']
+        )} />
 
-      {currentPage === 'private' && renderServiceDetailView(
-        'private', 
-        'Small Family Gatherings & Home Dinners', 
-        '/images/royal-thali.jpg',
-        'Enjoy authentic halwai-cooked pure vegetarian food right in your home. Our master cooks and courteous service team bring fresh ingredients, cook delicious hot food, and clean up afterwards.',
-        ['Personal chef and service staff at your home', 'Freshly cooked hot rotis, pooris, paneer sabzis & dal', 'Traditional brass or fine dining setup', 'Complete cleaning after the dinner']
-      )}
+        <Route path="/private-catering" element={renderServiceDetailView(
+          'private', 
+          'Small Family Gatherings & Home Dinners', 
+          '/images/royal-thali.jpg',
+          'Enjoy authentic halwai-cooked pure vegetarian food right in your home. Our master cooks and courteous service team bring fresh ingredients, cook delicious hot food, and clean up afterwards.',
+          ['Personal chef and service staff at your home', 'Freshly cooked hot rotis, pooris, paneer sabzis & dal', 'Traditional brass or fine dining setup', 'Complete cleaning after the dinner']
+        )} />
 
-      {currentPage === 'buffet' && renderServiceDetailView(
-        'buffet', 
-        'Royal Indian Buffet Catering', 
-        '/images/buffet-setup.jpg',
-        'Make your feast unforgettable with our royal pure-veg buffet setup. We serve warm gravies in gleaming brass and copper handis, with live roti tandoors, refreshing drink dispensers, and fresh salad displays.',
-        ['Traditional copper and brass food warmers', 'Live tandoor making hot naan, roti, and kulcha', 'Wide spread of salads, raita, papad, and chutneys', 'Regular food refills so nothing runs out']
-      )}
+        <Route path="/buffet-catering" element={renderServiceDetailView(
+          'buffet', 
+          'Royal Indian Buffet Catering', 
+          '/images/buffet-setup.jpg',
+          'Make your feast unforgettable with our royal pure-veg buffet setup. We serve warm gravies in gleaming brass and copper handis, with live roti tandoors, refreshing drink dispensers, and fresh salad displays.',
+          ['Traditional copper and brass food warmers', 'Live tandoor making hot naan, roti, and kulcha', 'Wide spread of salads, raita, papad, and chutneys', 'Regular food refills so nothing runs out']
+        )} />
 
-      {currentPage === 'live-counters' && renderServiceDetailView(
-        'live-counters', 
-        'Live Chaat & Hot Food Stalls', 
-        '/images/live-pav-bhaji.jpg',
-        'Bring the exciting taste of hygienic Indian street food to your event! We set up clean, live stalls for Delhi Golgappe, Dahi Puri, Pav Bhaji, Paper Masala Dosas, and fresh Desi Ghee Jalebi.',
-        ['Delhi style Golgappe with 5 types of chilled flavored water', 'Royal Dahi Puri Chaat with sweet and green chutneys', 'Live tawa Pav Bhaji & South Indian Masala Dosa', 'Live hot Jalebi, Rabdi & Stuffed Mango Kulfi station']
-      )}
+        <Route path="/live-food-counters" element={renderServiceDetailView(
+          'live-counters', 
+          'Live Chaat & Hot Food Stalls', 
+          '/images/live-pav-bhaji.jpg',
+          'Bring the exciting taste of hygienic Indian street food to your event! We set up clean, live stalls for Delhi Golgappe, Dahi Puri, Pav Bhaji, Paper Masala Dosas, and fresh Desi Ghee Jalebi.',
+          ['Delhi style Golgappe with 5 types of chilled flavored water', 'Royal Dahi Puri Chaat with sweet and green chutneys', 'Live tawa Pav Bhaji & South Indian Masala Dosa', 'Live hot Jalebi, Rabdi & Stuffed Mango Kulfi station']
+        )} />
 
-      {currentPage === 'decor' && renderServiceDetailView(
-        'decor', 
-        'Mandap & Event Decoration', 
-        'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=1200',
-        'Our decoration team creates beautiful floral mandaps, fairy light backdrops, traditional rangoli welcomes, and elegant stage seating to make your wedding and puja look grand and festive.',
-        ['Fresh marigold, rose, and orchid floral setups', 'Beautiful warm lighting and fairy lights', 'Traditional brass diyas and floral rangoli welcome', 'Comfortable seating and royal sofa setups']
-      )}
+        <Route path="/event-decoration" element={renderServiceDetailView(
+          'decor', 
+          'Mandap & Event Decoration', 
+          'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=1200',
+          'Our decoration team creates beautiful floral mandaps, fairy light backdrops, traditional rangoli welcomes, and elegant stage seating to make your wedding and puja look grand and festive.',
+          ['Fresh marigold, rose, and orchid floral setups', 'Beautiful warm lighting and fairy lights', 'Traditional brass diyas and floral rangoli welcome', 'Comfortable seating and royal sofa setups']
+        )} />
 
-      {currentPage === 'planning' && renderServiceDetailView(
-        'planning', 
-        'Complete Event Management', 
-        'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=1200',
-        'From venue decoration to guest hospitality, pure veg catering, and non-alcoholic welcome lounges, we handle every detail so you can enjoy the celebration with your family stress-free.',
-        ['Step-by-step event schedule and coordination', 'Dedicated coordinator at venue all day', 'Smooth management of food, drinks, sound, and lighting', 'Guest assistance and warm welcoming service']
-      )}
+        <Route path="/event-planning" element={renderServiceDetailView(
+          'planning', 
+          'Complete Event Management', 
+          'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=1200',
+          'From venue decoration to guest hospitality, pure veg catering, and non-alcoholic welcome lounges, we handle every detail so you can enjoy the celebration with your family stress-free.',
+          ['Step-by-step event schedule and coordination', 'Dedicated coordinator at venue all day', 'Smooth management of food, drinks, sound, and lighting', 'Guest assistance and warm welcoming service']
+        )} />
 
-      {currentPage === 'outdoor' && renderServiceDetailView(
-        'outdoor', 
-        'Lawn & Farmhouse Catering', 
-        '/images/royal-feast-brass.jpg',
-        'Planning a celebration in an open garden or farmhouse? We set up complete pure-veg mobile kitchens, live stalls, and chilled drink counters under the open sky.',
-        ['Complete outdoor kitchen setup with clean RO drinking water', 'Weather-proof live food stalls, tandoor & drink dispensers', 'Trained service team for large outdoor lawns', 'Clean and tidy waste management']
-      )}
+        <Route path="/outdoor-catering" element={renderServiceDetailView(
+          'outdoor', 
+          'Lawn & Farmhouse Catering', 
+          '/images/royal-feast-brass.jpg',
+          'Planning a celebration in an open garden or farmhouse? We set up complete pure-veg mobile kitchens, live stalls, and chilled drink counters under the open sky.',
+          ['Complete outdoor kitchen setup with clean RO drinking water', 'Weather-proof live food stalls, tandoor & drink dispensers', 'Trained service team for large outdoor lawns', 'Clean and tidy waste management']
+        )} />
 
-      {/* Categories details alias pages */}
-      {currentPage === 'reception' && renderServiceDetailView(
-        'reception', 
-        'Grand Reception & Welcome Lounges', 
-        '/images/mango-welcome.jpg',
-        'Welcome your guests in style with refreshing non-alcoholic welcome drinks, sizzling tandoori paneer tikka, crispy veg starters, and a royal pure-veg dinner buffet designed for evening receptions.',
-        ['Traditional Kesar Thandai, Rose Sharbat & fresh fruit mocktails', 'Hot paneer tikka and veg tandoori snacks served fresh', 'Grand stage, floral lighting, and backdrop setup', 'Polite hospitality staff welcoming every guest']
-      )}
+        <Route path="/reception-catering" element={renderServiceDetailView(
+          'reception', 
+          'Grand Reception & Welcome Lounges', 
+          '/images/mango-welcome.jpg',
+          'Welcome your guests in style with refreshing non-alcoholic welcome drinks, sizzling tandoori paneer tikka, crispy veg starters, and a royal pure-veg dinner buffet designed for evening receptions.',
+          ['Traditional Kesar Thandai, Rose Sharbat & fresh fruit mocktails', 'Hot paneer tikka and veg tandoori snacks served fresh', 'Grand stage, floral lighting, and backdrop setup', 'Polite hospitality staff welcoming every guest']
+        )} />
 
-      {currentPage === 'engagement' && renderServiceDetailView(
-        'engagement', 
-        'Roka & Ring Ceremony', 
-        'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=1200',
-        'Start your new journey with a sweet celebration. We provide festive decoration, high-tea snacks, kulhad chai & mocktails, live chaat stalls, and a royal family lunch or dinner.',
-        ['Flower ring ceremony backdrop & stage', 'Sweet hampers and traditional mithai display', 'Fresh veg snacks, drinks, and live counters', 'Family dining table arrangements']
-      )}
+        <Route path="/engagement-catering" element={renderServiceDetailView(
+          'engagement', 
+          'Roka & Ring Ceremony', 
+          'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=1200',
+          'Start your new journey with a sweet celebration. We provide festive decoration, high-tea snacks, kulhad chai & mocktails, live chaat stalls, and a royal family lunch or dinner.',
+          ['Flower ring ceremony backdrop & stage', 'Sweet hampers and traditional mithai display', 'Fresh veg snacks, drinks, and live counters', 'Family dining table arrangements']
+        )} />
 
-      {currentPage === 'anniversary' && renderServiceDetailView(
-        'anniversary', 
-        'Anniversary & Milestone Parties', 
-        '/images/veg-curry-handis.jpg',
-        'Celebrate your silver, golden, or annual wedding anniversary with close friends and family. Enjoy special pure-veg traditional dishes, eggless cake cutting, and soulful hospitality.',
-        ['Eggless custom cake cutting and floral stage', 'Family favorite pure-veg dishes prepared by our Maharaj', 'Warm and respectful table service', 'Memorable photo backdrop setup']
-      )}
+        <Route path="/anniversary-events" element={renderServiceDetailView(
+          'anniversary', 
+          'Anniversary & Milestone Parties', 
+          '/images/veg-curry-handis.jpg',
+          'Celebrate your silver, golden, or annual wedding anniversary with close friends and family. Enjoy special pure-veg traditional dishes, eggless cake cutting, and soulful hospitality.',
+          ['Eggless custom cake cutting and floral stage', 'Family favorite pure-veg dishes prepared by our Maharaj', 'Warm and respectful table service', 'Memorable photo backdrop setup']
+        )} />
 
-      {currentPage === 'festival' && renderServiceDetailView(
-        'festival', 
-        'Festivals, Dandiya & Community Pujas', 
-        '/images/rangoli-decor.jpg',
-        'Celebrate Diwali, Navratri Dandiya, Holi, or Ganesh Utsav with pure satvik food prepared without onion-garlic if needed, paired with festive thandai, jalebi, and traditional decor.',
-        ['Special 100% pure Satvik or Jain food options', 'Live festive sweets like Jalebi, Rasmalai & Kheer', 'Festive Kesar Thandai, Badam Milk & Rangoli welcome', 'Large crowd management with fast buffet lines']
-      )}
+        <Route path="/festival-catering" element={renderServiceDetailView(
+          'festival', 
+          'Festivals, Dandiya & Community Pujas', 
+          '/images/rangoli-decor.jpg',
+          'Celebrate Diwali, Navratri Dandiya, Holi, or Ganesh Utsav with pure satvik food prepared without onion-garlic if needed, paired with festive thandai, jalebi, and traditional decor.',
+          ['Special 100% pure Satvik or Jain food options', 'Live festive sweets like Jalebi, Rasmalai & Kheer', 'Festive Kesar Thandai, Badam Milk & Rangoli welcome', 'Large crowd management with fast buffet lines']
+        )} />
 
-      {currentPage === 'private-dinner' && renderServiceDetailView(
-        'private-dinner', 
-        'Griha Pravesh & Puja Feast', 
-        '/images/royal-thali.jpg',
-        'Celebrate housewarmings, Havans, and Satyanarayan Pujas with pure, sanctified satvik food prepared with utmost devotion, pure cow desi ghee, and strict hygiene.',
-        ['Pure Desi Ghee Satvik preparation (no onion/garlic on request)', 'Traditional Pangat or Buffet dining setup', 'Prasad, dry-fruit kheer, and pure sweets preparation', 'Complete post-event cleaning of your home']
-      )}
+        <Route path="/private-dinner" element={renderServiceDetailView(
+          'private-dinner', 
+          'Griha Pravesh & Puja Feast', 
+          '/images/royal-thali.jpg',
+          'Celebrate housewarmings, Havans, and Satyanarayan Pujas with pure, sanctified satvik food prepared with utmost devotion, pure cow desi ghee, and strict hygiene.',
+          ['Pure Desi Ghee Satvik preparation (no onion/garlic on request)', 'Traditional Pangat or Buffet dining setup', 'Prasad, dry-fruit kheer, and pure sweets preparation', 'Complete post-event cleaning of your home']
+        )} />
 
-      {/* Render Specific Blog post subpages */}
-      {currentPage.startsWith('blog-') && renderBlogDetailView(currentPage)}
+        {/* Blog Article Routes */}
+        <Route path="/blog/pure-veg-wedding-menu" element={renderBlogDetailView('blog-1')} />
+        <Route path="/blog/live-food-counters" element={renderBlogDetailView('blog-2')} />
+        <Route path="/blog/non-alcoholic-welcome-drinks" element={renderBlogDetailView('blog-3')} />
 
-      {/* Render Legal & Policy subpages */}
-      {currentPage === 'privacy' && renderPrivacyPolicy()}
-      {currentPage === 'terms' && renderTermsOfService()}
-      {currentPage === 'cookies' && renderCookiePolicy()}
+        {/* Legal & Policy Routes */}
+        <Route path="/privacy-policy" element={renderPrivacyPolicy()} />
+        <Route path="/terms-and-conditions" element={renderTermsOfService()} />
+        <Route path="/cookie-policy" element={renderCookiePolicy()} />
+
+        {/* 404 Catch-All Route */}
+        <Route path="*" element={renderNotFoundPage()} />
+      </Routes>
 
       {/* Sticky Mobile Action Bar */}
       <div className="mobile-sticky-action-bar">
@@ -2352,7 +2662,7 @@ export default function App() {
           <MessageSquare />
           <span>WhatsApp</span>
         </a>
-        <a href="#contact" className="sticky-action-item action-enquire" onClick={() => handleNavigation('contact')}>
+        <a href="/#contact" className="sticky-action-item action-enquire" onClick={(e) => handleNavigation('contact', e)}>
           <Calendar />
           <span>Enquire Now</span>
         </a>
@@ -2398,15 +2708,15 @@ export default function App() {
           <div className="footer-col">
             <h3>Quick Links</h3>
             <ul className="footer-links">
-              <li><a href="#home" onClick={() => handleNavigation('home')}>Home</a></li>
-              <li><a href="#about" onClick={() => handleNavigation('about-page')}>About Us</a></li>
-              <li><a href="#services" onClick={() => handleNavigation('services-page')}>Services</a></li>
-              <li><a href="#menu" onClick={() => handleNavigation('menu')}>Pure Veg Menu</a></li>
-              <li><a href="#beverages" onClick={() => handleNavigation('beverages')}>Drinks &amp; Mocktails</a></li>
-              <li><a href="#packages" onClick={() => handleNavigation('packages')}>Catering Packages</a></li>
-              <li><a href="#gallery" onClick={() => handleNavigation('gallery')}>Photo Gallery</a></li>
-              <li><button type="button" className="footer-link-btn" onClick={() => handleNavigation('privacy')}>Privacy Policy</button></li>
-              <li><button type="button" className="footer-link-btn" onClick={() => handleNavigation('terms')}>Terms of Service</button></li>
+              <li><a href="/" onClick={(e) => handleNavigation('home', e)}>Home</a></li>
+              <li><Link to="/about">About Us</Link></li>
+              <li><Link to="/services">Services</Link></li>
+              <li><a href="/#menu" onClick={(e) => handleNavigation('menu', e)}>Pure Veg Menu</a></li>
+              <li><a href="/#beverages" onClick={(e) => handleNavigation('beverages', e)}>Drinks &amp; Mocktails</a></li>
+              <li><a href="/#packages" onClick={(e) => handleNavigation('packages', e)}>Catering Packages</a></li>
+              <li><a href="/#gallery" onClick={(e) => handleNavigation('gallery', e)}>Photo Gallery</a></li>
+              <li><Link to="/privacy-policy" className="footer-link-btn">Privacy Policy</Link></li>
+              <li><Link to="/terms-and-conditions" className="footer-link-btn">Terms of Service</Link></li>
             </ul>
           </div>
 
@@ -2414,12 +2724,14 @@ export default function App() {
           <div className="footer-col">
             <h3>Our Services</h3>
             <ul className="footer-links">
-              <li><a href="#services" onClick={() => handleNavigation('wedding')}>Wedding &amp; Engagements</a></li>
-              <li><a href="#services" onClick={() => handleNavigation('birthday')}>Birthday Parties</a></li>
-              <li><a href="#services" onClick={() => handleNavigation('corporate')}>Corporate Events</a></li>
-              <li><a href="#services" onClick={() => handleNavigation('private')}>Social Gatherings</a></li>
-              <li><a href="#services" onClick={() => handleNavigation('buffet')}>Catering Service</a></li>
-              <li><a href="#services" onClick={() => handleNavigation('live-counters')}>Live Food Counters</a></li>
+              <li><Link to="/wedding-catering">Wedding &amp; Engagements</Link></li>
+              <li><Link to="/birthday-catering">Birthday Parties</Link></li>
+              <li><Link to="/corporate-catering">Corporate Events</Link></li>
+              <li><Link to="/private-catering">Social Gatherings</Link></li>
+              <li><Link to="/buffet-catering">Catering Service</Link></li>
+              <li><Link to="/live-food-counters">Live Food Counters</Link></li>
+              <li><Link to="/event-planning">Event Planning</Link></li>
+              <li><Link to="/festival-catering">Festival &amp; Puja Catering</Link></li>
             </ul>
           </div>
 
@@ -2447,7 +2759,7 @@ export default function App() {
       </footer>
 
       {/* Floating Cookie Consent Banner */}
-      {!cookieConsent && currentPage !== 'cookies' && (
+      {!cookieConsent && currentPath !== '/cookie-policy' && (
         <div className="cookie-consent-banner" role="region" aria-label="Cookie consent banner">
           <div className="cookie-consent-header">
             <Cookie size={20} />
