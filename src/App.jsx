@@ -490,7 +490,7 @@ export default function App() {
       <div className="container grid-2">
         <div className="contact-info">
           {isStandalonePage && (
-            <div style={{ marginBottom: '1.75rem' }}>
+            <div className="page-back-wrap">
               <Link className="btn btn-outline-dark btn-sm" to="/">
                 <ArrowLeft size={16} /> Return to Home
               </Link>
@@ -644,9 +644,11 @@ export default function App() {
   const renderAboutPage = () => (
     <section className="about-page-view" style={{ padding: '10rem 0 6rem 0' }}>
       <div className="container">
-        <Link className="btn btn-outline-dark btn-sm mb-4" to="/" style={{ marginBottom: '2.5rem' }}>
-          <ArrowLeft size={16} /> Return to Home
-        </Link>
+        <div className="page-back-wrap">
+          <Link className="btn btn-outline-dark btn-sm" to="/">
+            <ArrowLeft size={16} /> Return to Home
+          </Link>
+        </div>
         
         <span className="section-tag">OUR TRADITION &amp; HERITAGE</span>
         <h1 className="section-title">The Tradition of Satvik Delights</h1>
@@ -699,9 +701,11 @@ export default function App() {
   const renderServicesPage = () => (
     <section className="services-page-view" style={{ padding: '10rem 0 6rem 0', backgroundColor: 'var(--color-ivory)' }}>
       <div className="container">
-        <Link className="btn btn-outline-dark btn-sm mb-4" to="/" style={{ marginBottom: '2.5rem' }}>
-          <ArrowLeft size={16} /> Return to Home
-        </Link>
+        <div className="page-back-wrap">
+          <Link className="btn btn-outline-dark btn-sm" to="/">
+            <ArrowLeft size={16} /> Return to Home
+          </Link>
+        </div>
         
         <span className="section-tag">OUR SERVICES</span>
         <h1 className="section-title">Catering &amp; Event Services in Jaipur</h1>
@@ -755,9 +759,11 @@ export default function App() {
   const renderServiceDetailView = (id, title, img, detailText, points) => (
     <section className="service-detail-view" style={{ padding: '10rem 0 6rem 0' }}>
       <div className="container">
-        <Link className="btn btn-outline-dark btn-sm" to="/services" style={{ marginBottom: '2.5rem' }}>
-          <ArrowLeft size={16} /> Back to All Services
-        </Link>
+        <div className="page-back-wrap">
+          <Link className="btn btn-outline-dark btn-sm" to="/services">
+            <ArrowLeft size={16} /> Back to All Services
+          </Link>
+        </div>
 
         <div className="grid-2">
           <div>
@@ -838,9 +844,11 @@ export default function App() {
     return (
       <section className="blog-detail-view" style={{ padding: '10rem 0 6rem 0' }}>
         <div className="container" style={{ maxWidth: '800px' }}>
-          <Link className="btn btn-outline-dark btn-sm" to="/#blog" style={{ marginBottom: '2.5rem' }}>
-            <ArrowLeft size={16} /> Back to Insights
-          </Link>
+          <div className="page-back-wrap">
+            <Link className="btn btn-outline-dark btn-sm" to="/#blog">
+              <ArrowLeft size={16} /> Back to Insights
+            </Link>
+          </div>
 
           <span className="section-tag">{article.date}</span>
           <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2rem, 5vw, 3rem)', color: 'var(--color-black)', margin: '1rem 0 2rem 0', lineHeight: '1.2' }}>{article.title}</h1>
@@ -940,7 +948,7 @@ export default function App() {
     <section className="legal-page-view">
       <div className="container legal-container">
         <div className="legal-header">
-          <div style={{ marginBottom: '1.5rem' }}>
+          <div className="page-back-wrap">
             <button className="btn btn-outline-dark btn-sm" onClick={() => handleNavigation('home')}>
               <ArrowLeft size={16} /> Return to Home
             </button>
@@ -1026,7 +1034,7 @@ export default function App() {
     <section className="legal-page-view">
       <div className="container legal-container">
         <div className="legal-header">
-          <div style={{ marginBottom: '1.5rem' }}>
+          <div className="page-back-wrap">
             <button className="btn btn-outline-dark btn-sm" onClick={() => handleNavigation('home')}>
               <ArrowLeft size={16} /> Return to Home
             </button>
@@ -1119,7 +1127,7 @@ export default function App() {
     <section className="legal-page-view">
       <div className="container legal-container">
         <div className="legal-header">
-          <div style={{ marginBottom: '1.5rem' }}>
+          <div className="page-back-wrap">
             <button className="btn btn-outline-dark btn-sm" onClick={() => handleNavigation('home')}>
               <ArrowLeft size={16} /> Return to Home
             </button>

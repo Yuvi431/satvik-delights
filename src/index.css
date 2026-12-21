@@ -237,13 +237,18 @@ section {
 
 /* --- Common Typography Styles --- */
 .section-tag {
-  display: inline-block;
+  display: block;
   font-size: 0.75rem;
   letter-spacing: 0.3rem;
   color: var(--color-gold-dark);
   text-transform: uppercase;
   font-weight: 600;
-  margin-bottom: 1rem;
+  margin-bottom: 20px;
+}
+
+.page-back-wrap {
+  display: block;
+  margin-bottom: 20px;
 }
 
 .section-title {
