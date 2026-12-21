@@ -1,93 +1,248 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  Heart, Briefcase, Gift, Sparkles, Wine, Flame, Palette, Calendar, Compass, 
+  Heart, Briefcase, Gift, Sparkles, UtensilsCrossed, Flame, Palette, Calendar, Compass, 
   Award, Gem, Leaf, Eye, Clock, ShieldCheck, Check, ChevronRight, ChevronLeft, 
-  ChevronDown, Phone, Mail, MapPin, CalendarDays, Map, MessageSquare, 
+  ChevronDown, Phone, Mail, MapPin, CalendarDays, MessageSquare, 
   ArrowRight, ArrowLeft, Star, CheckCircle, Menu, X, CircleDot,
-  FileText, Cookie, Lock
+  FileText, Cookie, Coffee, CupSoda, Citrus, Milk, Droplets, Ban
 } from 'lucide-react';
 import satvikLogo from './assets/satvik-logo.png';
 
 // --- Static Data Mockups ---
 const SERVICES = [
-  { id: 'wedding', icon: Heart, title: "Wedding & Engagements", desc: "Grand royal wedding catering, Sangeet, and Engagement ceremonies with traditional floral setups, live food stalls, and heartfelt hospitality.", img: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=600", label: "Plan Wedding" },
-  { id: 'birthday', icon: Gift, title: "Birthday Parties", desc: "Joyful birthday celebrations with custom designer cakes, fun live food counters, fresh snacks, and colorful party decoration.", img: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&q=80&w=600", label: "Plan Birthday" },
-  { id: 'corporate', icon: Briefcase, title: "Corporate Events", desc: "Professional pure veg breakfast, executive lunch buffets, high tea, and annual meets for corporate conferences and business gatherings.", img: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&q=80&w=600", label: "Corporate Inquiry" },
-  { id: 'private', icon: Sparkles, title: "Social Gatherings", desc: "Family reunions, Anniversaries, Griha Pravesh, and sacred religious pujas served with 100% pure satvik vegetarian food.", img: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&q=80&w=600", label: "Book Gathering" },
-  { id: 'buffet', icon: Wine, title: "Catering Service", desc: "Authentic pure vegetarian catering cooked with 100% pure desi ghee in royal brass and copper ware with live tandoors and sweets.", img: "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&q=80&w=600", label: "View Catering" },
-  { id: 'live-counters', icon: Flame, title: "Live Food Counters", desc: "Famous Delhi and Jaipur Chaat, sizzling Tandoori Paneer Tikka, fresh Dosa counters, and hot Desi Ghee Jalebi with Rabdi.", img: "https://images.unsplash.com/photo-1537047902294-62a40c20a6ae?auto=format&fit=crop&q=80&w=600", label: "Explore Live Stalls" },
-  { id: 'decor', icon: Palette, title: "Event Planning & Decor", desc: "Traditional flower mandap designs, ambient fairy lighting, royal stage backdrops, and complete guest hospitality management.", img: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=600", label: "View Decor Designs" },
-  { id: 'outdoor', icon: Compass, title: "Lawn & Destination Catering", desc: "Full kitchen setup for heritage forts, open lawns, farmhouses, and destination wedding venues across Jaipur and Rajasthan.", img: "https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&q=80&w=600", label: "Plan Lawn Event" },
+  { id: 'wedding', icon: Heart, title: "Wedding & Engagements", desc: "Grand royal pure veg wedding catering, Sangeet, and Engagement ceremonies with traditional floral setups, live food stalls, welcome drinks, and heartfelt hospitality.", img: "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=600", label: "Plan Wedding" },
+  { id: 'birthday', icon: Gift, title: "Birthday Parties", desc: "Joyful birthday celebrations with eggless designer cakes, fun live food counters, mocktails & milkshakes, fresh snacks, and colorful party decoration.", img: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&q=80&w=600", label: "Plan Birthday" },
+  { id: 'corporate', icon: Briefcase, title: "Corporate Events", desc: "Professional pure veg breakfast, executive lunch buffets, kulhad chai & high tea, and annual meets for corporate conferences and business gatherings.", img: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&q=80&w=600", label: "Corporate Inquiry" },
+  { id: 'private', icon: Sparkles, title: "Social Gatherings & Pujas", desc: "Family reunions, Anniversaries, Griha Pravesh, and sacred religious pujas served with 100% pure satvik vegetarian food (Jain / no onion-garlic available).", img: "/images/rangoli-decor.jpg", label: "Book Gathering" },
+  { id: 'buffet', icon: UtensilsCrossed, title: "Royal Veg Catering Service", desc: "Authentic pure vegetarian catering cooked with 100% pure desi ghee in royal brass and copper ware with live tandoors, thalis, and traditional sweets.", img: "/images/buffet-setup.jpg", label: "View Catering" },
+  { id: 'live-counters', icon: Flame, title: "Live Food & Drink Counters", desc: "Famous Delhi & Jaipur Chaat, sizzling Tandoori Paneer Tikka, fresh Dosa, Mumbai Pav Bhaji, hot Desi Ghee Jalebi with Rabdi, and 0% alcohol drink lounges.", img: "/images/live-pav-bhaji.jpg", label: "Explore Live Stalls" },
+  { id: 'decor', icon: Palette, title: "Event Planning & Decor", desc: "Traditional flower mandap designs, ambient fairy lighting, rangoli welcomes, royal stage backdrops, and complete guest hospitality management.", img: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=600", label: "View Decor Designs" },
+  { id: 'outdoor', icon: Compass, title: "Lawn & Destination Catering", desc: "Full vegetarian kitchen setup for heritage forts, open lawns, farmhouses, and destination wedding venues across Jaipur and Rajasthan.", img: "/images/royal-feast-brass.jpg", label: "Plan Lawn Event" },
 ];
 
 const DISHES = [
-  { id: 1, category: "starters", tag: "Most Loved", title: "Royal Shahi Paneer Tikka", desc: "Fresh cottage cheese cubes marinated in hung curd, saffron, and aromatic spices, roasted golden in clay tandoor.", type: "Veg", isVeg: true, pair: "Served with Mint Chutney & Onions", img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&q=80&w=600" },
-  { id: 2, category: "mains", tag: "Chef Special", title: "Dal Makhani Dum Pukht", desc: "Black lentils slow-cooked overnight on charcoal with pure desi ghee, fresh cream, and traditional spices.", type: "Veg", isVeg: true, pair: "Best paired with Butter Naan", img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=600" },
-  { id: 3, category: "indian", tag: null, title: "Shahi Paneer Lababdar", desc: "Soft paneer cubes cooked in a rich tomato, cashew nut, and butter gravy, finished with fresh cream.", type: "Veg", isVeg: true, pair: "Pairs with Missi Roti & Kulcha", img: "https://images.unsplash.com/photo-1601050690597-df056fb4ce78?auto=format&fit=crop&q=80&w=600" },
-  { id: 4, category: "starters", tag: "Popular", title: "Chandni Chowk Dahi Papdi Chaat", desc: "Crisp fried flour wafers topped with boiled potatoes, sweet curd, roasted cumin, and sweet-sour chutneys.", type: "Veg", isVeg: true, pair: "Traditional Delhi Street Taste", img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=600" },
-  { id: 5, category: "desserts", tag: "Wedding Special", title: "Hot Desi Ghee Jalebi with Rabdi", desc: "Crispy golden jalebis soaked in saffron sugar syrup, served piping hot with thick creamy malai rabdi.", type: "Veg", isVeg: true, pair: "Royal Indian Sweet", img: "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&q=80&w=600" },
-  { id: 6, category: "beverages", tag: "Welcome Drink", title: "Royal Kesar Pista Thandai", desc: "A refreshing traditional welcome drink prepared with chilled milk, ground almonds, pistachios, saffron, and cardamom.", type: "Mocktail", isVeg: true, pair: "Traditional Auspicious Welcome", img: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=600" },
-  { id: 7, category: "live-counters", tag: "Live Station", title: "Live Amritsari Chole Kulche", desc: "Crispy tandoori kulchas stuffed with spiced potatoes and paneer, served hot with tangy Amritsari chole.", type: "Veg", isVeg: true, pair: "Freshly Made Live at Venue", img: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&q=80&w=600" },
-  { id: 8, category: "indian", tag: "Royal Feast", title: "Lucknowi Subz Awadhi Biryani", desc: "Long-grain basmati rice layered with fresh vegetables, saffron milk, and fried onions, cooked on slow dum.", type: "Veg", isVeg: true, pair: "Served with Boondi Raita & Salan", img: "https://images.unsplash.com/photo-1601050690597-df056fb4ce78?auto=format&fit=crop&q=80&w=600" },
+  // Starters & Snacks
+  { id: 1, category: "starters", tag: "Most Loved", title: "Royal Shahi Paneer Tikka", desc: "Fresh cottage cheese cubes marinated in hung curd, saffron, and aromatic spices, roasted golden on a clay tandoor.", type: "Pure Veg", jain: true, pair: "Served with Mint Chutney & Laccha Salad", img: "/images/paneer-tikka.jpg" },
+  { id: 2, category: "starters", tag: "Crowd Favorite", title: "Punjabi Samosa & Paneer Pakora", desc: "Crispy golden spiced potato samosas paired with stuffed cottage cheese pakoras fried fresh for high-tea and wedding welcome platters.", type: "Pure Veg", jain: true, pair: "With Tamarind & Coriander Chutney", img: "/images/samosa-platter.jpg" },
+  { id: 3, category: "starters", tag: "Tandoori Special", title: "Assorted Veg Paneer Skewers", desc: "Colorful bell peppers, fresh paneer, and seasonal vegetables tossed in mild royal spices and char-grilled live.", type: "Pure Veg", jain: true, pair: "Live Tandoor Starter Counter", img: "/images/paneer-tikka-skewers.jpg" },
+
+  // Main Course
+  { id: 4, category: "mains", tag: "Chef Special", title: "Dal Makhani Dum Pukht", desc: "Whole black lentils slow-cooked overnight on low flame with pure cow desi ghee, fresh cream, and traditional spices.", type: "Pure Veg", jain: true, pair: "Best paired with Butter Naan & Jeera Rice", img: "/images/dal-makhani.jpg" },
+  { id: 5, category: "mains", tag: "Royal Classic", title: "Shahi Paneer Lababdar", desc: "Soft homemade paneer simmered in a velvety cashew nut, tomato, saffron, and cream gravy — rich and mildly spiced.", type: "Pure Veg", jain: true, pair: "Pairs with Missi Roti & Stuffed Kulcha", img: "/images/shahi-paneer.jpg" },
+  { id: 6, category: "mains", tag: "Heritage Dish", title: "Palak Paneer Khas", desc: "Farm-fresh spinach purée gently tempered with roasted cumin, pure ghee, and delicate cottage cheese cubes.", type: "Pure Veg", jain: true, pair: "Served hot with Steamed Basmati Rice", img: "/images/palak-paneer.jpg" },
+  { id: 7, category: "mains", tag: "Royal Feast", title: "Grand Pure Veg Brass Thali", desc: "A complete royal spread featuring seasonal dry sabzis, paneer gravy, dal, raita, papad, pickles, fresh breads, and sweet dish.", type: "Pure Veg", jain: true, pair: "Available in Rajasthani & North Indian Styles", img: "/images/royal-thali.jpg" },
+
+  // Breads, Rice & Regional
+  { id: 8, category: "indian", tag: "Tandoor Fresh", title: "Golden Butter Naan & Kulcha", desc: "Fluffy clay-oven flatbreads brushed generously with fresh white butter and coriander leaves, served piping hot.", type: "Pure Veg", jain: true, pair: "Served Live from Traditional Tandoor", img: "/images/butter-naan.jpg" },
+  { id: 9, category: "indian", tag: "Aromatic Dum", title: "Lucknowi Subz Dum Biryani", desc: "Long-grain basmati rice layered with garden vegetables, saffron milk, rose water, mint, and mild whole spices.", type: "Pure Veg", jain: true, pair: "Served with Boondi Raita & Mirchi Salan", img: "/images/veg-biryani.jpg" },
+  { id: 10, category: "indian", tag: "Punjabi Hit", title: "Amritsari Chole Bhature", desc: "Tangy slow-cooked chickpea curry served with golden puffed bhature, green chilli pickle, and fresh salad.", type: "Pure Veg", jain: true, pair: "Popular Brunch & Wedding Breakfast Choice", img: "/images/chole-bhature.jpg" },
+
+  // Chinese & Continental (100% Pure Veg)
+  { id: 11, category: "continental", tag: "Youth Favorite", title: "Wok-Tossed Veg Hakka Noodles", desc: "Freshly stir-fried noodles loaded with crisp cabbage, carrots, bell peppers, and aromatic pure-veg Indo-Chinese sauces.", type: "Pure Veg", jain: true, pair: "Best paired with Crispy Veg Manchurian", img: "/images/veg-noodles.jpg" },
+  { id: 12, category: "continental", tag: "Live Oven", title: "Classic Margherita Veg Pizza", desc: "Hand-stretched crispy thin crust topped with rich basil tomato sauce, creamy mozzarella, and fresh sweet basil leaves.", type: "Pure Veg", jain: true, pair: "Kids & Birthday Party Favorite", img: "/images/margherita-pizza.jpg" },
+
+  // Mithai & Sweets
+  { id: 13, category: "desserts", tag: "Wedding Special", title: "Hot Desi Ghee Jalebi", desc: "Crispy golden spirals soaked in warm saffron-cardamom syrup, prepared live in pure cow desi ghee for wedding guests.", type: "Pure Veg", jain: true, pair: "Pair with Thick Creamy Malai Rabdi", img: "/images/jalebi.jpg" },
+  { id: 14, category: "desserts", tag: "Most Loved", title: "Shahi Gulab Jamun", desc: "Melt-in-mouth khoya dumplings gently golden-fried and steeped in fragrant rose and cardamom sugar syrup.", type: "Pure Veg", jain: true, pair: "Served Warm in Traditional Brass Kadhai", img: "/images/gulab-jamun.jpg" },
+  { id: 15, category: "desserts", tag: "Chilled Classic", title: "Kesar Pista Rasmalai", desc: "Soft chenna discs soaked in chilled saffron-infused sweetened milk and topped with slivered pistachios and almonds.", type: "Pure Veg", jain: true, pair: "Royal Reception Dessert Highlight", img: "/images/rasmalai.jpg" },
+  { id: 16, category: "desserts", tag: "Festive Treat", title: "Dry-Fruit Badam Kheer", desc: "Slow-simmered traditional rice pudding enriched with pure milk, saffron strands, golden cashews, raisins, and cardamom.", type: "Pure Veg", jain: true, pair: "Auspicious Puja & Wedding Sweet", img: "/images/kheer.jpg" },
+  { id: 17, category: "desserts", tag: "Summer Special", title: "Stuffed Mango Malai Kulfi", desc: "Real Alphonso mango hollowed and filled with creamy cardamom-pistachio malai kulfi, sliced fresh at the dessert counter.", type: "Pure Veg", jain: true, pair: "Served Chilled on Ice Bed", img: "/images/mango-kulfi.jpg" },
+
+  // Live Chaat & Stalls
+  { id: 18, category: "live-counters", tag: "Live Station", title: "Chandni Chowk Pani Puri", desc: "Crispy atta and suji golgappas served with 5 chilled flavored waters — mint, hing, jeera, sweet tamarind, and garlic-free special.", type: "Pure Veg", jain: true, pair: "Hygienic Gloves & Glass Dispenser Setup", img: "/images/pani-puri.jpg" },
+  { id: 19, category: "live-counters", tag: "Most Loved", title: "Royal Dahi Puri Chaat", desc: "Crisp puris filled with spiced potatoes, chilled sweet curd, roasted cumin, pomegranate, crispy sev, and tangy chutneys.", type: "Pure Veg", jain: true, pair: "Freshly Assembled to Order", img: "/images/dahi-puri.jpg" },
+  { id: 20, category: "live-counters", tag: "Live Tawa", title: "Mumbai Butter Pav Bhaji", desc: "Slow-mashed fresh seasonal vegetables cooked with aromatic spices and butter on a giant live tawa, served with toasted pav.", type: "Pure Veg", jain: true, pair: "Topped with Pure Amul Butter & Lime", img: "/images/pav-bhaji.jpg" },
+  { id: 21, category: "live-counters", tag: "South Indian", title: "Golden Paper Masala Dosa", desc: "Paper-thin crispy fermented rice crepe stuffed with spiced potato masala, served hot with coconut chutney and tangy sambar.", type: "Pure Veg", jain: true, pair: "Made Live on Cast-Iron Tawa", img: "/images/masala-dosa.jpg" },
+];
+
+const BEVERAGE_CATEGORIES = [
+  {
+    id: 'welcome',
+    label: 'Welcome Drinks',
+    title: 'Traditional Indian Welcome Drinks',
+    desc: 'Auspicious, chilled Indian welcome beverages served in earthen kulhads, glass tumblers, and royal brass dispensers as guests arrive.',
+    icon: Sparkles
+  },
+  {
+    id: 'mocktails',
+    label: 'Mocktails & Coolers',
+    title: 'Fresh Fruit Mocktails & Coolers',
+    desc: 'Vibrant 100% alcohol-free mocktails crafted with real seasonal fruits, fresh mint, citrus, and aromatic herbs — perfect for receptions and sangeet.',
+    icon: Citrus
+  },
+  {
+    id: 'cold-drinks',
+    label: 'Cold Drinks & Sodas',
+    title: 'Chilled Cold Drinks, Shikanji & Sodas',
+    desc: 'Refreshing sparkling sodas, Jaipur-style masala shikanji, jeera fizz, and chilled soft drink counters for outdoor lawns and sunny events.',
+    icon: CupSoda
+  },
+  {
+    id: 'shakes',
+    label: 'Lassi & Shakes',
+    title: 'Thick Lassi, Milkshakes & Smoothies',
+    desc: 'Creamy dairy lassis, dry-fruit milkshakes, chilled cold coffee, and fresh fruit smoothies loved by both kids and elders alike.',
+    icon: Milk
+  },
+  {
+    id: 'hot',
+    label: 'Hot Chai & Coffee',
+    title: 'Hot Beverages, Kulhad Chai & Coffee Bar',
+    desc: 'Steaming masala chai, saffron Kashmiri kahwa, and frothy South Indian filter coffee to warm up winter weddings and high-tea sessions.',
+    icon: Coffee
+  }
+];
+
+const BEVERAGES = [
+  // Traditional Welcome Drinks
+  { id: 'bev-1', category: 'welcome', title: 'Royal Kesar Pista Thandai', desc: 'Chilled creamy milk blended with almonds, melon seeds, rose petals, saffron strands, green cardamom, and crushed pistachios.', serve: 'Chilled', note: 'Signature Rajasthani Welcome', img: '/images/kesar-thandai.jpg' },
+  { id: 'bev-2', category: 'welcome', title: 'Chilled Rose Gulab Sharbat', desc: 'Classic ruby-red fragrant rose syrup stirred in chilled pure water or milk with basil seeds (sabja) and crushed ice.', serve: 'Chilled', note: 'Cooling Summer Favorite', img: '/images/rose-sharbat.jpg' },
+  { id: 'bev-3', category: 'welcome', title: 'Shahi Badam Kesar Doodh', desc: 'Rich slow-reduced almond milk delicately sweetened with saffron and nutmeg — a nourishing royal treat for auspicious gatherings.', serve: 'Chilled / Warm', note: '100% Pure Dairy & Nuts', img: '/images/badam-milk.jpg' },
+  { id: 'bev-4', category: 'welcome', title: 'Golden Mango Welcome Shot', desc: 'Velvety chilled Alphonso mango nectar poured into rows of sparkling glasses for grand baraat and reception guest welcomes.', serve: 'Chilled', note: 'Real Seasonal Mango Pulp', img: '/images/mango-welcome.jpg' },
+
+  // Fresh Fruit Mocktails & Coolers (0% Alcohol)
+  { id: 'bev-5', category: 'mocktails', title: 'Fresh Mango Mint Cooler', desc: 'Sweet ripe mango pulp shaken with fresh garden mint leaves, tangy lime juice, and sparkling fizz — zero alcohol, full flavor.', serve: 'Chilled', note: 'Reception Mocktail Hit', img: '/images/mango-mint.jpg' },
+  { id: 'bev-6', category: 'mocktails', title: 'Ruby Rose & Watermelon Spritz', desc: 'Cold-pressed sweet watermelon & fragrant rose nectar lightly spiced with black salt, fresh lime, and basil over crushed ice.', serve: 'Chilled', note: 'Hydrating Lawn Event Drink', img: '/images/rose-sharbat.jpg' },
+  { id: 'bev-7', category: 'mocktails', title: 'Fresh Fruit Juice Dispensers', desc: 'Live crystal-pitcher station offering fresh pineapple, sweet lime (mosambi), orange, and seasonal mixed fruit juices.', serve: 'Chilled', note: 'No Artificial Flavors', img: '/images/juice-pitchers.jpg' },
+
+  // Cold Drinks, Shikanji & Sodas
+  { id: 'bev-8', category: 'cold-drinks', title: 'Jaipuri Masala Shikanji & Soda', desc: 'Zesty hand-squeezed fresh lemon juice with roasted cumin, rock salt, mint leaves, and chilled sparkling soda water.', serve: 'Ice Cold', note: 'All-Weather Classic', img: '/images/juice-pitchers.jpg' },
+  { id: 'bev-9', category: 'cold-drinks', title: 'Virgin Mint Limeade & Mojito', desc: 'Crisp non-alcoholic sparkling coolers muddled with fresh lime wedges, crushed ice, mint sprigs, and refreshing citrus syrup.', serve: 'Ice Cold', note: '100% Alcohol-Free', img: '/images/mint-cooler.jpg' },
+  { id: 'bev-10', category: 'cold-drinks', title: 'Alphonso Fruit Fizz & Soft Drinks', desc: 'Chilled assorted cold drinks, Jeera Masala soda, and refreshing Alphonso fruit chillers neatly organized at self-serve coolers.', serve: 'Ice Cold', note: 'Complete Family Refreshment', img: '/images/mango-fresh.jpg' },
+
+  // Lassi, Milkshakes & Smoothies
+  { id: 'bev-11', category: 'shakes', title: 'Punjabi Sweet Malai Lassi', desc: 'Thick churned creamy dahi blended with cardamom and sugar, finished with a generous layer of fresh malai and pistachios.', serve: 'Chilled', note: 'Traditional North Indian', img: '/images/sweet-lassi.jpg' },
+  { id: 'bev-12', category: 'shakes', title: 'Chilled Pink Rose Milk', desc: 'Smooth chilled milk infused with natural damask rose syrup and topped with dried rose petals for an aromatic pastel finish.', serve: 'Chilled', note: 'Loved by Kids & Elders', img: '/images/rose-milk.jpg' },
+  { id: 'bev-13', category: 'shakes', title: 'Creamy Iced Cold Coffee', desc: 'Rich roasted coffee whisked with chilled whole milk, sugar, and creamy vanilla scoop served frosted over ice.', serve: 'Chilled', note: 'Evening Sangeet Favorite', img: '/images/cold-coffee.jpg' },
+  { id: 'bev-14', category: 'shakes', title: 'Belgian Chocolate Cream Shake', desc: 'Thick velvety chocolate milkshake swirled with rich cocoa syrup and crowned with light whipped cream.', serve: 'Chilled', note: 'Birthday & Kids Special', img: '/images/choc-shake.jpg' },
+  { id: 'bev-15', category: 'shakes', title: 'Fresh Strawberry Milkshake', desc: 'Juicy ripe strawberry purée blended seamlessly with cold creamy milk for a bright, naturally fruity indulgence.', serve: 'Chilled', note: 'Fresh Seasonal Berry', img: '/images/strawberry-shake.jpg' },
+  { id: 'bev-16', category: 'shakes', title: 'Seasonal Fruit Smoothie Bowl', desc: 'Chilled thick fruit smoothie bowls garnished with fresh pomegranate, berries, kiwi, and roasted nuts for brunch events.', serve: 'Chilled', note: 'Healthy Morning Option', img: '/images/fruit-smoothie.jpg' },
+
+  // Hot Beverages & Chai Bar
+  { id: 'bev-17', category: 'hot', title: 'Kulhad Masala Chai', desc: 'Strong Assam tea simmered with fresh ginger, crushed green cardamom, cloves, and full-cream milk, poured piping hot in earthen kulhads.', serve: 'Piping Hot', note: 'Winter Wedding Favorite', img: '/images/masala-chai.jpg' },
+  { id: 'bev-18', category: 'hot', title: 'South Indian Filter Coffee', desc: 'Freshly brewed decoction frothed to silky perfection in traditional stainless-steel davara-tumbler pairs.', serve: 'Piping Hot', note: 'Authentic Aroma & Froth', img: '/images/filter-coffee.jpg' },
+  { id: 'bev-19', category: 'hot', title: 'Saffron Almond Kashmiri Kahwa', desc: 'Soothing golden green tea steeped with whole cinnamon, cardamom, saffron threads, and crunchy slivered almonds.', serve: 'Warm', note: 'Royal Digestif & Welcome', img: '/images/kesar-kahwa.jpg' },
+  { id: 'bev-20', category: 'hot', title: 'Royal High-Tea & Herb Service', desc: 'Elegant teapot service featuring Tulsi ginger tea, Darjeeling tea, chamomile infusions, and hot snacks for corporate & family meets.', serve: 'Warm', note: 'Ideal for High-Tea Events', img: '/images/royal-tea-service.jpg' },
+];
+
+const PACKAGES = [
+  {
+    id: 'silver',
+    name: 'Silver Celebration',
+    badge: 'INTIMATE EVENTS & PUJAS',
+    featured: false,
+    note: 'Custom Per-Plate Quote',
+    idealFor: 'Ideal for 50–150 guests • Birthdays, Griha Pravesh, Pujas & Home Dinners',
+    features: [
+      '2 Pure Veg Welcome Drinks (Shikanji / Rose Sharbat)',
+      '3 Hot Starters & Crispy Snacks (incl. Paneer Starter)',
+      '1 Paneer Main + 1 Seasonal Sabzi + 1 Special Dal',
+      '2 Tandoori Breads, Veg Pulao / Jeera Rice & Raita',
+      '1 Live Chaat Counter (Pani Puri or Aloo Tikki)',
+      '2 Pure Desi Ghee Mithai / Sweets',
+      'Full Chafing Setup, Crockery & Courteous Staff',
+      'Jain / No Onion-Garlic Option Available'
+    ]
+  },
+  {
+    id: 'gold',
+    name: 'Royal Gold Wedding',
+    badge: 'MOST POPULAR FOR WEDDINGS',
+    featured: true,
+    note: 'Custom Per-Plate Quote',
+    idealFor: 'Ideal for 150–600 guests • Weddings, Engagements, Sangeet & Receptions',
+    features: [
+      '4 Welcome Drinks & 0% Alcohol Mocktail Lounge',
+      'Royal Kesar Pista Thandai & Kulhad Masala Chai Bar',
+      '5 Pass-Around & Live Veg Starters (Tandoor + Snacks)',
+      '2 Paneer Dishes, 2 Seasonal Sabzis & Dal Makhani',
+      'Live Tandoor Breads, Dum Veg Biryani & Salad Bar',
+      '3 Live Street Food Counters (Chaat, Dosa, Pav Bhaji)',
+      '3 Desserts incl. Live Hot Jalebi-Rabdi & Gulab Jamun',
+      'Brass & Copper Buffet Setup + Dedicated Manager'
+    ]
+  },
+  {
+    id: 'maharaja',
+    name: 'Maharaja Signature Feast',
+    badge: 'GRAND & DESTINATION EVENTS',
+    featured: false,
+    note: 'Custom Per-Plate Quote',
+    idealFor: 'Ideal for 500+ guests • Multi-Day Royal Weddings, Farmhouses & Corporate Galas',
+    features: [
+      'Complete 5-Category Non-Alcoholic Beverage Lounge',
+      'Fresh Fruit Smoothies, Lassi, Cold Coffee & Shakes',
+      '8 Gourmet Pure Veg Starters + Regional Live Stalls',
+      'Rajasthani, Awadhi, Punjabi & South Indian Counters',
+      'Dedicated Separate Jain / Satvik Kitchen Line',
+      'Grand Mithai Plaza (Rasmalai, Stuffed Kulfi, Jalebi)',
+      'Complete Floral Mandap, Stage & Theme Styling',
+      'Full Hospitality Team, Tasting Session & 24×7 Lead'
+    ]
+  }
 ];
 
 const GALLERY_ITEMS = [
-  { id: 1, tag: "Buffet", title: "Grand Indian Wedding Buffet", img: "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&q=80&w=1200", thumb: "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&q=80&w=600" },
-  { id: 2, tag: "Decoration", title: "Royal Floral Mandap Setup", img: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=1200", thumb: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=600" },
-  { id: 3, tag: "Culinary", title: "Traditional Thali Presentation", img: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&q=80&w=1200", thumb: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&q=80&w=600" },
-  { id: 4, tag: "Reception", title: "Celebration Toast & Welcome", img: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=1200", thumb: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=600" },
-  { id: 5, tag: "Ambiance", title: "Evening Lawn Wedding Lights", img: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&q=80&w=1200", thumb: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&q=80&w=600" },
-  { id: 6, tag: "Behind the Scenes", title: "Master Chefs at Work", img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=1200", thumb: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=600" },
+  { id: 1, tag: "Royal Feast", title: "Ornate Brass Pure Veg Thali", img: "/images/royal-thali.jpg", thumb: "/images/royal-thali.jpg" },
+  { id: 2, tag: "Main Course", title: "Copper Handi Paneer & Dal Makhani", img: "/images/veg-curry-handis.jpg", thumb: "/images/veg-curry-handis.jpg" },
+  { id: 3, tag: "Welcome Drinks", title: "Kesar Pista Thandai in Clay Kulhads", img: "/images/kesar-thandai.jpg", thumb: "/images/kesar-thandai.jpg" },
+  { id: 4, tag: "Live Chaat", title: "Festive Golgappe & Chutney Counter", img: "/images/pani-puri.jpg", thumb: "/images/pani-puri.jpg" },
+  { id: 5, tag: "Decoration", title: "Royal Banquet Hall & Chandeliers", img: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=1200", thumb: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=600" },
+  { id: 6, tag: "Mithai Counter", title: "Fresh Golden Desi Ghee Jalebi", img: "/images/jalebi.jpg", thumb: "/images/jalebi.jpg" },
+  { id: 7, tag: "Floral Setup", title: "Outdoor Wedding Floral Aisle", img: "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=1200", thumb: "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=600" },
+  { id: 8, tag: "Traditional Welcome", title: "Festive Floral Rangoli & Lights", img: "/images/rangoli-decor.jpg", thumb: "/images/rangoli-decor.jpg" },
+  { id: 9, tag: "Buffet Setup", title: "Clean Hygienic Chafing Buffet", img: "/images/buffet-setup.jpg", thumb: "/images/buffet-setup.jpg" },
 ];
 
 const TESTIMONIALS = [
-  { id: 1, name: "Rajesh & Sunita Sharma", event: "Grand Wedding, Jaipur", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150", text: "\"Satvik Delights made our daughter's wedding in Jaipur truly royal. The pure vegetarian food was so tasty and fresh, especially the live chaat and hot jalebis. All our guests and relatives loved the hospitality!\"" },
-  { id: 2, name: "Vikram Singhania", event: "Corporate Annual Meet, Mumbai", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150", text: "\"Very professional team. They served hot, delicious vegetarian meals to over 500 guests on time with wonderful manners. Highly recommended for corporate events.\"" },
-  { id: 3, name: "Dr. Ananya Mukherjee", event: "Griha Pravesh Puja, Bangalore", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150", text: "\"We requested 100% pure satvik food without onion and garlic for our house warming ceremony. Everything was prepared with pure desi ghee and great devotion.\"" }
+  { id: 1, name: "Rajesh & Sunita Sharma", event: "Grand Wedding, Jaipur", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150", text: "\"Satvik Delights made our daughter's wedding in Jaipur truly royal. The pure vegetarian food was so tasty and fresh, especially the live chaat, Kesar Pista Thandai, and hot jalebis. Every guest loved the warm hospitality!\"" },
+  { id: 2, name: "Vikram Singhania", event: "Corporate Annual Meet, Jaipur", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150", text: "\"Very professional team. They served hot, delicious pure vegetarian meals, fresh fruit coolers, and kulhad masala chai to over 500 guests right on time with wonderful manners.\"" },
+  { id: 3, name: "Dr. Ananya Mukherjee", event: "Griha Pravesh Puja, Jaipur", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150", text: "\"We requested 100% pure satvik food without onion and garlic for our house warming ceremony. Everything from the badam milk to dal and kheer was prepared with pure desi ghee and great devotion.\"" }
 ];
 
 const EVENT_CATEGORIES = [
-  { id: 'wedding', sub: "ROYAL CELEBRATION", title: "Wedding & Engagements", desc: "Traditional flower mandaps, royal stage decor, and grand wedding feasts.", img: "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=600" },
-  { id: 'birthday', sub: "FAMILY FUN", title: "Birthday Parties", desc: "Themed setups with custom designer cakes, starters, and live food stalls.", img: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&q=80&w=600" },
-  { id: 'corporate', sub: "BUSINESS MEETS", title: "Corporate Events", desc: "Punctual lunch buffets, executive high tea, and corporate annual meets.", img: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&q=80&w=600" },
-  { id: 'private-dinner', sub: "SACRED CEREMONIES", title: "Social Gatherings", desc: "Griha Pravesh, Anniversaries, and auspicious family community celebrations.", img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=600" },
-  { id: 'buffet', sub: "ROYAL ZAIKA", title: "Catering Service", desc: "100% pure desi ghee delicacies served in royal brass and copper ware.", img: "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&q=80&w=600" },
+  { id: 'wedding', sub: "ROYAL CELEBRATION", title: "Wedding & Engagements", desc: "Traditional flower mandaps, royal stage decor, and grand pure-veg wedding feasts.", img: "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=600" },
+  { id: 'birthday', sub: "FAMILY FUN", title: "Birthday Parties", desc: "Themed setups with eggless cakes, mocktails, shakes, and live food stalls.", img: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&q=80&w=600" },
+  { id: 'corporate', sub: "BUSINESS MEETS", title: "Corporate Events", desc: "Punctual veg lunch buffets, kulhad chai high-tea, and corporate annual meets.", img: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&q=80&w=600" },
+  { id: 'private-dinner', sub: "SACRED CEREMONIES", title: "Social Gatherings & Pujas", desc: "Griha Pravesh, Anniversaries, and auspicious pure satvik family celebrations.", img: "/images/rangoli-decor.jpg" },
+  { id: 'buffet', sub: "ROYAL ZAIKA", title: "Catering & Live Stalls", desc: "100% pure desi ghee delicacies and 0% alcohol drink counters in royal brass ware.", img: "/images/veg-curry-handis.jpg" },
 ];
 
 const FAQS = [
-  { q: "Do you prepare 100% pure vegetarian food?", a: "Yes, we are 100% pure vegetarian caterers. We prepare all food with fresh vegetables, pure desi ghee, and top-quality ingredients." },
-  { q: "Can you provide food without onion and garlic (Jain/Satvik)?", a: "Yes, absolutely! We specialize in authentic Jain and Satvik food without onion and garlic for family pujas, festivals, and celebrations." },
-  { q: "Do you handle complete wedding decoration?", a: "Yes, we provide full wedding decor including traditional flower mandaps, lighting, stage design, and dining table setups." },
-  { q: "What live food counters do you offer?", a: "We offer famous live counters like Delhi Chaat, Tandoori Paneer Tikka, South Indian Dosa, Pav Bhaji, and hot Jalebi with Rabdi." },
-  { q: "How early should we book our event?", a: "For wedding dates and auspicious muhurats, we recommend booking 2 to 6 months in advance to reserve your preferred date." },
-  { q: "Can we do a food tasting before booking?", a: "Yes, we happily arrange menu tasting sessions for you and your family to finalize your favorite dishes with our head chef." },
-  { q: "Can menus be customized for our event?", a: "Yes, every menu is completely customized according to your family traditions, taste preferences, and guest count." }
+  { q: "Do you serve 100% pure vegetarian food?", a: "Yes, we are strictly 100% pure vegetarian caterers. Every dish is prepared using fresh vegetables, dairy paneer, pure cow desi ghee, and handpicked spices." },
+  { q: "Do you serve alcohol or alcoholic drinks at events?", a: "No, never. Satvik Delights maintains a strict 100% alcohol-free policy. Instead, we offer a grand range of refreshing non-alcoholic mocktails, Kesar Pista Thandai, lassi, shakes, fresh fruit juices, shikanji, and kulhad masala chai." },
+  { q: "Can you provide food without onion and garlic (Jain/Satvik)?", a: "Yes, absolutely! We specialize in authentic Jain and Satvik preparation without onion and garlic for pujas, festivals, weddings, and family gatherings." },
+  { q: "What live food & beverage counters do you offer?", a: "We offer Delhi Golgappe/Pani Puri, Dahi Puri Chaat, Tandoori Paneer Tikka, South Indian Dosa, Mumbai Pav Bhaji, hot Desi Ghee Jalebi-Rabdi, Mango Kulfi, Fresh Mocktails, Thandai & Kulhad Chai stalls." },
+  { q: "Do you handle complete wedding decoration & planning?", a: "Yes, we provide full wedding and event decoration including fresh flower mandaps, rangoli welcomes, lighting, stage backdrops, and complete hospitality management." },
+  { q: "How early should we book our event?", a: "For wedding dates and auspicious muhurats, we recommend booking 2 to 6 months in advance to reserve your preferred date and chef team." },
+  { q: "Can we do a food tasting before booking?", a: "Yes, we happily arrange menu tasting sessions for you and your family to finalize your favorite dishes, sweets, and welcome drinks with our head chef." },
+  { q: "How is per-plate pricing calculated?", a: "Pricing depends on your guest count, selected dishes, number of live food/drink counters, and decor requirements. Share your event details in our booking form for a customized transparent quote." }
 ];
 
 const BLOG_ARTICLES = [
   { 
     id: 'blog-1', 
     date: "JULY 02, 2026 • WEDDING TIPS", 
-    title: "How to Plan the Perfect Indian Wedding Menu", 
-    desc: "A simple guide to choosing delicious welcome drinks, live chaat stalls, rich main courses, and traditional sweets for your big day.", 
-    img: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=600",
-    content: "When planning an Indian wedding, the food is the heart of the celebration. Guests remember the taste and hospitality for years. Start by offering refreshing traditional welcome drinks like Kesar Thandai or fresh fruit mocktails. For the evening, set up live interactive counters such as Delhi Chaat and hot Tandoor starters so guests can enjoy fresh food while mingling. In the main course, balance rich dishes like Dal Makhani and Shahi Paneer with light seasonal vegetables and fragrant Basmati biryani. Always conclude with classic hot sweets like Desi Ghee Jalebi and Malai Rabdi."
+    title: "How to Plan the Perfect Pure Veg Wedding Menu", 
+    desc: "A simple guide to balancing welcome drinks, live chaat stalls, rich paneer & dal main courses, and traditional desi ghee sweets.", 
+    img: "/images/royal-thali.jpg",
+    content: "When planning an Indian wedding, the food is the heart of the celebration. Start by greeting guests with chilled traditional welcome drinks like Kesar Pista Thandai, Rose Sharbat, or fresh Alphonso mango coolers. For the evening, set up live interactive counters such as Delhi Pani Puri, sizzling Paneer Tikka, and Pav Bhaji so guests enjoy fresh food while mingling. In the main course, pair classics like Dal Makhani and Shahi Paneer with light seasonal sabzis, hot tandoori breads, and fragrant saffron vegetable biryani. Always conclude with hot Desi Ghee Jalebi, Malai Rabdi, and Rasmalai."
   },
   { 
     id: 'blog-2', 
     date: "JUNE 24, 2026 • FOOD SPECIALTIES", 
     title: "Top 5 Live Counters Every Wedding Guest Loves", 
-    desc: "From crispy golgappas to hot jalebi-rabdi, see why live interactive stalls make Indian weddings joyful and memorable.", 
-    img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=600",
-    content: "Live counters bring energy, freshness, and excitement to any Indian wedding or family gathering. Guests love watching their food being freshly prepared right in front of them. The most popular counters include: 1. Golgappa & Chaat Counter with multiple flavored waters; 2. Sizzling Tandoor for fresh Paneer Tikka; 3. Live Dosa & Uttapam station; 4. Street-style Pav Bhaji; and 5. Hot Jalebi with thick Rabdi. Fresh food made on demand ensures maximum taste, hygiene, and smiles."
+    desc: "From crispy golgappas to sizzling pav bhaji and hot jalebi-rabdi, see why live vegetarian stalls make weddings unforgettable.", 
+    img: "/images/pani-puri.jpg",
+    content: "Live counters bring warmth, freshness, and excitement to any Indian wedding or family gathering. Guests love watching their food prepared fresh right before their eyes. Our top five crowd-pulling vegetarian stations are: 1. Delhi Golgappe & Dahi Puri Chaat with 5 flavored waters; 2. Sizzling Tandoori Paneer Tikka; 3. Live Paper Masala Dosa; 4. Butter-topped Mumbai Pav Bhaji; and 5. Hot Desi Ghee Jalebi with thick creamy Rabdi."
   },
   { 
     id: 'blog-3', 
-    date: "MAY 18, 2026 • TRADITIONAL HOSPITALITY", 
-    title: "The Art of Indian Hospitality: Atithi Devo Bhava", 
-    desc: "How treating guests with warmth, pure vegetarian food, and respectful service turns a function into an unforgettable family blessing.", 
-    img: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=600",
-    content: "In Indian culture, serving food is considered the highest form of service. 'Atithi Devo Bhava' means treating every guest as God. At Satvik Delights, we train our service team to attend to every elder, child, and guest with a smile and gentle respect. From keeping warm rotis circulating to ensuring water glasses are never empty, true hospitality lies in anticipating what your family and guests need before they even ask."
+    date: "MAY 18, 2026 • BEVERAGES & HOSPITALITY", 
+    title: "Best Non-Alcoholic Welcome Drinks for Weddings", 
+    desc: "Elevate your event with Kesar Pista Thandai, fresh fruit mocktails, chilled lassi, shakes, and steaming kulhad masala chai.", 
+    img: "/images/kesar-thandai.jpg",
+    content: "A great celebration does not need alcohol to feel festive and luxurious. Across Jaipur and Rajasthan, families delight guests of every age with rich, refreshing non-alcoholic drink counters. Serve chilled Kesar Pista Thandai and Rose Gulab Sharbat as guests arrive, keep fresh Mango Mint Coolers, Watermelon Freshers, and Masala Shikanji flowing during afternoon events, delight kids with Chocolate and Strawberry Milkshakes, and end winter nights with steaming Kulhad Masala Chai or Kashmiri Kahwa."
   }
 ];
 
@@ -120,6 +275,7 @@ export default function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeLink, setActiveLink] = useState('home');
   const [menuFilter, setMenuFilter] = useState('all');
+  const [beverageFilter, setBeverageFilter] = useState('all');
   
   // Custom Cursor
   const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
@@ -182,7 +338,7 @@ export default function App() {
       setScrolled(window.scrollY > 50);
 
       if (currentPage === 'home') {
-        const sections = ['home', 'about', 'services', 'menu', 'gallery', 'blog', 'contact'];
+        const sections = ['home', 'about', 'services', 'menu', 'beverages', 'packages', 'gallery', 'blog', 'contact'];
         let currentSection = 'home';
         
         for (const sectionId of sections) {
@@ -354,12 +510,28 @@ export default function App() {
     }
   };
 
+  const resetForm = () => {
+    setFormData({
+      eventType: '',
+      eventDate: '',
+      guestCount: '',
+      diningStyles: [],
+      decorRequired: '',
+      fullName: '',
+      email: '',
+      phone: '',
+      customRequests: ''
+    });
+    setFormStep(1);
+    setFormSuccess(false);
+  };
+
   // Switch navigation pages smoothly
   const handleNavigation = (target) => {
     setIsMobileMenuOpen(false);
     
     // Check if target is a home section anchor or a subpage
-    if (['home', 'about', 'services', 'menu', 'gallery', 'blog', 'contact'].includes(target)) {
+    if (['home', 'about', 'services', 'menu', 'beverages', 'packages', 'gallery', 'blog', 'contact'].includes(target)) {
       if (currentPage !== 'home') {
         setCurrentPage('home');
         // Let state resolve, then scroll
@@ -393,7 +565,7 @@ export default function App() {
         <p className="section-lead" style={{ margin: '0 0 4rem 0' }}>Bringing family joy and rich Indian culinary traditions to life with 100% pure vegetarian catering.</p>
 
         <div className="grid-2" style={{ marginBottom: '6rem' }}>
-          <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&q=80&w=800" alt="Kitchen operations" style={{ borderRadius: '16px' }} />
+          <img src="/images/royal-thali.jpg" alt="Royal pure vegetarian brass thali" style={{ borderRadius: '16px' }} />
           <div>
             <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', marginBottom: '1.5rem', color: 'var(--color-black)' }}>Our Values &amp; Tradition</h3>
             <p className="section-desc">We believe that food served at weddings and auspicious family celebrations should be pure, delicious, and prepared with deep devotion. From traditional brass and copper presentation to warm hospitality, we make sure every guest feels welcomed and respected.</p>
@@ -985,6 +1157,24 @@ export default function App() {
               Menu
             </a>
             <a 
+              href="#beverages" 
+              className={`nav-link ${activeLink === 'beverages' ? 'active' : ''}`}
+              onClick={() => handleNavigation('beverages')}
+              onMouseEnter={() => setCursorHover(true)} 
+              onMouseLeave={() => setCursorHover(false)}
+            >
+              Drinks
+            </a>
+            <a 
+              href="#packages" 
+              className={`nav-link ${activeLink === 'packages' ? 'active' : ''}`}
+              onClick={() => handleNavigation('packages')}
+              onMouseEnter={() => setCursorHover(true)} 
+              onMouseLeave={() => setCursorHover(false)}
+            >
+              Packages
+            </a>
+            <a 
               href="#gallery" 
               className={`nav-link ${activeLink === 'gallery' ? 'active' : ''}`}
               onClick={() => handleNavigation('gallery')}
@@ -1060,7 +1250,7 @@ export default function App() {
                 <div className="rotating-badge-container">
                   <svg viewBox="0 0 100 100" className="rotating-svg">
                     <path id="circlePath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" fill="none" />
-                    <text fontValues="7" fill="var(--color-gold-dark)" letterSpacing="1.8" style={{ fontSize: '5.8px', fontWeight: '500', fontFamily: 'var(--font-sans)', textTransform: 'uppercase' }}>
+                    <text fontSize="7" fill="var(--color-gold-dark)" letterSpacing="1.8" style={{ fontSize: '5.8px', fontWeight: '500', fontFamily: 'var(--font-sans)', textTransform: 'uppercase' }}>
                       <textPath href="#circlePath">
                         • WE PLAN • WE DESIGN • WE DELIVER MEMORIES •
                       </textPath>
@@ -1080,9 +1270,9 @@ export default function App() {
                 </div>
                 
                 <div className="hero-media-card secondary-media" style={{ transform: `translateY(${scrollY * 0.05}px)` }}>
-                  <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=650" alt="Authentic Indian catering service" />
+                  <img src="/images/royal-feast-brass.jpg" alt="Royal pure vegetarian copper handi feast" />
                   <div className="media-badge-glass">
-                    <span className="badge-tag">Royal Indian Zaika</span>
+                    <span className="badge-tag">100% Pure Veg • Zero Alcohol</span>
                     <span className="badge-title">Awadhi &amp; Rajasthani Feasts</span>
                   </div>
                 </div>
@@ -1126,16 +1316,16 @@ export default function App() {
               <div className="about-images">
                 <div className="image-wrapper main-img">
                   <img 
-                    src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=800" 
-                    alt="Michelin style plating close up" 
+                    src="/images/royal-thali.jpg" 
+                    alt="Ornate brass royal pure vegetarian thali" 
                     className="scroll-parallax"
                     style={{ transform: `translateY(${(scrollY - 1000) * 0.05}px)` }}
                   />
                 </div>
                 <div className="image-wrapper secondary-img">
                   <img 
-                    src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&q=80&w=600" 
-                    alt="Luxury tablescape decor" 
+                    src="/images/veg-curry-handis.jpg" 
+                    alt="Copper handis of Dal Makhani, Palak Paneer and Shahi Paneer" 
                     className="scroll-parallax-reverse"
                     style={{ transform: `translateY(${(scrollY - 1000) * -0.04}px)` }}
                   />
@@ -1305,7 +1495,7 @@ export default function App() {
                   <p>We maintain strict food safety and hygiene. Our cooking areas, live stalls, and serving counters are cleaned continuously to guarantee fresh, healthy, and safe food for all your guests.</p>
                 </div>
                 <div className="bento-img-frame">
-                  <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&q=80&w=800" alt="Clean Sanitized Kitchens" />
+                  <img src="/images/buffet-setup.jpg" alt="Clean hygienic chafing dish buffet setup" />
                 </div>
               </div>
 
@@ -1347,22 +1537,47 @@ export default function App() {
             </div>
           </section>
 
-          {/* Interactive Menu Showcase */}
+          {/* Purity & Zero-Alcohol Assurance Strip */}
+          <section className="assurance-strip" aria-label="Dietary and purity standards">
+            <div className="container assurance-grid">
+              <div className="assurance-item">
+                <span className="assurance-icon"><Leaf /></span>
+                <span>100% Pure Vegetarian</span>
+              </div>
+              <div className="assurance-item">
+                <span className="assurance-icon"><Ban /></span>
+                <span>Strict 0% Alcohol Policy</span>
+              </div>
+              <div className="assurance-item">
+                <span className="assurance-icon"><Sparkles /></span>
+                <span>Jain &amp; Satvik (No Onion-Garlic)</span>
+              </div>
+              <div className="assurance-item">
+                <span className="assurance-icon"><Award /></span>
+                <span>Pure Cow Desi Ghee</span>
+              </div>
+              <div className="assurance-item">
+                <span className="assurance-icon"><ShieldCheck /></span>
+                <span>Hygienic Live Preparation</span>
+              </div>
+            </div>
+          </section>
+
+          {/* Interactive Pure Veg Menu Showcase */}
           <section className="menu-experience" id="menu">
             <div className="container text-center">
-              <span className="section-tag">TRADITIONAL FOOD &amp; SWEETS</span>
+              <span className="section-tag">100% PURE VEGETARIAN • FOOD &amp; SWEETS</span>
               <h2 className="section-title">Our Pure Veg Food Menu</h2>
-              <p className="section-lead">Freshly cooked food prepared with pure desi ghee and rich Indian spices by our expert halwais and chefs.</p>
+              <p className="section-lead">Freshly cooked food prepared with pure cow desi ghee and authentic Indian spices — zero non-veg, zero eggs, with full Jain &amp; Satvik customization.</p>
               
               <div className="menu-filters-container">
                 {[
-                  { id: 'all', label: 'All Items' },
+                  { id: 'all', label: 'All Dishes' },
                   { id: 'starters', label: 'Starters & Snacks' },
                   { id: 'mains', label: 'Main Course' },
-                  { id: 'indian', label: 'Breads & Tandoor' },
-                  { id: 'continental', label: 'Chinese & Continental' },
+                  { id: 'indian', label: 'Breads & Rice' },
+                  { id: 'continental', label: 'Veg Chinese & Pizza' },
                   { id: 'desserts', label: 'Mithai & Sweets' },
-                  { id: 'beverages', label: 'Drinks & Shakes' },
                   { id: 'live-counters', label: 'Live Chaat & Stalls' }
                 ].map(filter => (
                   <button 
@@ -1382,20 +1597,154 @@ export default function App() {
               {DISHES.filter(dish => menuFilter === 'all' || dish.category === menuFilter).map(dish => (
                 <div key={dish.id} className="menu-dish-card reveal-card">
                   <div className="dish-img-wrapper">
-                    <img src={dish.img} alt={dish.title} />
+                    <img src={dish.img} alt={dish.title} loading="lazy" />
                     {dish.tag && <span className="dish-badge">{dish.tag}</span>}
                   </div>
                   <div className="dish-info">
                     <div className="dish-meta">
                       <h3>{dish.title}</h3>
-                      <span className={`dish-type ${dish.isVeg ? 'veg' : dish.category === 'beverages' ? 'beverage' : 'non-veg'}`}>
+                      <span className="dish-type veg">
                         <CircleDot /> {dish.type}
                       </span>
                     </div>
                     <p className="dish-desc">{dish.desc}</p>
-                    <div className="dish-footer">
+                    <div className="dish-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                       <span className="dish-pair">{dish.pair}</span>
+                      {dish.jain && <span className="dish-type jain" style={{ marginTop: 0 }}>Jain Opt.</span>}
                     </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Categorized 100% Non-Alcoholic Drinks & Beverage Counters */}
+          <section className="beverages-section" id="beverages">
+            <div className="container text-center">
+              <div className="zero-alcohol-banner">
+                <Droplets size={15} />
+                <span>100% Alcohol-Free • Family-Safe Refreshments</span>
+              </div>
+              <h2 className="section-title">Drinks, Mocktails &amp; Beverage Counters</h2>
+              <p className="section-lead">Thoughtfully categorized refreshing drinks — from auspicious Kesar Pista Thandai and sparkling mocktails to thick malai lassi, chilled cold drinks, milkshakes, and steaming kulhad masala chai.</p>
+
+              <div className="menu-filters-container">
+                <button
+                  type="button"
+                  className={`menu-filter-btn ${beverageFilter === 'all' ? 'active' : ''}`}
+                  onClick={() => setBeverageFilter('all')}
+                  onMouseEnter={() => setCursorHover(true)}
+                  onMouseLeave={() => setCursorHover(false)}
+                >
+                  All Categories ({BEVERAGES.length})
+                </button>
+                {BEVERAGE_CATEGORIES.map(cat => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    className={`menu-filter-btn ${beverageFilter === cat.id ? 'active' : ''}`}
+                    onClick={() => setBeverageFilter(cat.id)}
+                    onMouseEnter={() => setCursorHover(true)}
+                    onMouseLeave={() => setCursorHover(false)}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="container beverage-groups-stack">
+              {BEVERAGE_CATEGORIES.filter(cat => beverageFilter === 'all' || beverageFilter === cat.id).map(cat => {
+                const items = BEVERAGES.filter(b => b.category === cat.id);
+                const CatIcon = cat.icon;
+                return (
+                  <div key={cat.id} className="beverage-group">
+                    <div className="beverage-group-header">
+                      <div>
+                        <div className="beverage-group-title">
+                          <span className="beverage-group-icon"><CatIcon /></span>
+                          <h3>{cat.title}</h3>
+                        </div>
+                        <p style={{ marginTop: '0.5rem' }}>{cat.desc}</p>
+                      </div>
+                      <span className="beverage-group-count">{items.length} Varieties</span>
+                    </div>
+
+                    <div className={items.length === 4 ? 'beverage-grid' : 'grid-3'}>
+                      {items.map(bev => (
+                        <div key={bev.id} className="beverage-card reveal-card">
+                          <div className="beverage-img-wrapper">
+                            <img src={bev.img} alt={bev.title} loading="lazy" />
+                            <div className="beverage-badges-row">
+                              <span className="beverage-temp-pill">{bev.serve}</span>
+                              <span className="beverage-safe-pill">0% Alcohol</span>
+                            </div>
+                          </div>
+                          <div className="beverage-body">
+                            <div>
+                              <h4>{bev.title}</h4>
+                              <p>{bev.desc}</p>
+                            </div>
+                            <div className="beverage-meta-footer">
+                              <span>{bev.note}</span>
+                              <span className="dish-type veg" style={{ marginTop: 0 }}><CircleDot /> Veg</span>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="container">
+              <div className="drink-counter-callout">
+                <div>
+                  <h4>Custom Live Beverage Counter for Your Celebration</h4>
+                  <p>Want a themed Kesar Thandai cart, fresh fruit juice dispenser station, chilled soft-drink cooler, or traditional clay-kulhad chai stall? We tailor every drink counter to your guest count and season.</p>
+                </div>
+                <a href="#contact" className="btn btn-gold" onClick={() => handleNavigation('contact')}>
+                  Customize Drink Menu <ArrowRight size={16} />
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* Catering Packages Section */}
+          <section className="packages-section" id="packages">
+            <div className="container text-center">
+              <span className="section-tag">CATERING PACKAGES</span>
+              <h2 className="section-title">Pure Veg Event &amp; Wedding Packages</h2>
+              <p className="section-lead">Every package is 100% customizable with your favorite dishes, Jain/Satvik options, non-alcoholic drink counters, and floral decor.</p>
+            </div>
+
+            <div className="container grid-3 pricing-grid">
+              {PACKAGES.map(pkg => (
+                <div key={pkg.id} className={`package-card reveal-card ${pkg.featured ? 'premium-package' : ''}`}>
+                  {pkg.featured && <span className="package-tag-glow">Most Popular</span>}
+                  <div className="package-header">
+                    <div className="package-badge">{pkg.badge}</div>
+                    <h3>{pkg.name}</h3>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--color-gray-dark)', marginTop: '0.35rem' }}>{pkg.idealFor}</p>
+                    <div className="package-tier-banner">
+                      <Gem size={16} className="gold-icon" />
+                      <span>{pkg.note}</span>
+                    </div>
+                  </div>
+                  <div className="package-body">
+                    <ul>
+                      {pkg.features.map((feat, i) => (
+                        <li key={i}><Check /> <span>{feat}</span></li>
+                      ))}
+                    </ul>
+                    <a
+                      href="#contact"
+                      className={`btn btn-full ${pkg.featured ? 'btn-gold btn-glow' : 'btn-outline-dark'}`}
+                      onClick={() => handleNavigation('contact')}
+                    >
+                      Get Quote for {pkg.name}
+                    </a>
                   </div>
                 </div>
               ))}
@@ -1759,7 +2108,10 @@ export default function App() {
                             <input type="checkbox" name="diningStyles" value="live-counters" checked={formData.diningStyles.includes('live-counters')} onChange={handleCheckboxChange} /> Live Chaat &amp; Stalls
                           </label>
                           <label className="checkbox-label">
-                            <input type="checkbox" name="diningStyles" value="mixology" checked={formData.diningStyles.includes('mixology')} onChange={handleCheckboxChange} /> Welcome Drinks &amp; Thandai Bar
+                            <input type="checkbox" name="diningStyles" value="beverages" checked={formData.diningStyles.includes('beverages')} onChange={handleCheckboxChange} /> Non-Alcoholic Welcome Drinks &amp; Thandai Counter
+                          </label>
+                          <label className="checkbox-label">
+                            <input type="checkbox" name="diningStyles" value="jain" checked={formData.diningStyles.includes('jain')} onChange={handleCheckboxChange} /> Jain / Satvik (No Onion &amp; Garlic)
                           </label>
                         </div>
                       </div>
@@ -1872,114 +2224,114 @@ export default function App() {
       {currentPage === 'wedding' && renderServiceDetailView(
         'wedding', 
         'Indian Wedding Catering & Royal Feasts', 
-        'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=1200',
-        'Your wedding is a once-in-a-lifetime celebration. At Satvik Delights, we prepare royal Indian wedding feasts with pure desi ghee, fresh ingredients, and traditional hospitality. From welcome drinks to midnight snacks, our team serves delicious food that will delight your family and guests.',
-        ['100% Pure Desi Ghee vegetarian food', 'Free menu tasting for up to 6 family members', 'Dedicated wedding catering manager on site', 'Traditional welcome drinks, fresh juices, and kesar thandai']
+        'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=1200',
+        'Your wedding is a once-in-a-lifetime celebration. At Satvik Delights, we prepare 100% pure vegetarian royal Indian wedding feasts with pure desi ghee, fresh ingredients, and traditional hospitality. From Kesar Thandai welcome drinks to midnight snacks, our team serves delicious food that will delight your family and guests.',
+        ['100% Pure Desi Ghee vegetarian food (Jain option included)', 'Menu tasting session for your family', 'Dedicated wedding catering manager on site', 'Non-alcoholic mocktails, fresh juices, lassi & kesar thandai counters']
       )}
 
       {currentPage === 'corporate' && renderServiceDetailView(
         'corporate', 
         'Corporate Events & Office Meets', 
         'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&q=80&w=1200',
-        'Serve hot, clean, and delicious food at your office conferences, annual meetings, and team parties. We set up timely buffets with fresh rotis, sabzis, snacks, and sweets.',
-        ['Punctual setup and quick buffet lines', 'Clean, hygienic, and fresh food preparation', 'Special high-tea and snack packages', 'Professional catering manager to manage everything']
+        'Serve hot, clean, and delicious pure vegetarian food at your office conferences, annual meetings, and team gatherings. We set up timely buffets with fresh breads, paneer gravies, snacks, kulhad chai, and sweets.',
+        ['Punctual setup and quick buffet lines', 'Clean, hygienic, and fresh pure veg preparation', 'Special high-tea, coffee, cold drinks & snack packages', 'Professional catering manager to manage everything']
       )}
 
       {currentPage === 'birthday' && renderServiceDetailView(
         'birthday', 
         'Birthday Parties & Family Celebrations', 
-        'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&q=80&w=1200',
-        'Celebrate birthdays and family milestones with fun live food stalls! Enjoy hot pav bhaji, crispy pizzas, fresh jalebi, chaat counters, and custom designer cakes.',
-        ['Custom birthday cakes and dessert table', 'Live food stalls with chaat, pasta, and noodles', 'Colorful balloon and flower backdrop decoration', 'Polite service staff to attend kids and elders']
+        'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&q=80&w=1200',
+        'Celebrate birthdays and family milestones with fun live pure-veg food stalls! Enjoy hot pav bhaji, crispy Margherita pizzas, veg noodles, fresh jalebi, chaat counters, milkshakes, mocktails, and eggless designer cakes.',
+        ['Eggless custom birthday cakes and sweet dessert table', 'Live food stalls with chaat, pizza, pav bhaji, and veg noodles', 'Chocolate & strawberry shakes plus 0% alcohol mocktails', 'Colorful balloon and flower backdrop decoration']
       )}
 
       {currentPage === 'private' && renderServiceDetailView(
         'private', 
         'Small Family Gatherings & Home Dinners', 
-        'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&q=80&w=1200',
-        'Enjoy authentic halwai-cooked food right in your home. Our master cooks and service boys bring fresh ingredients, cook delicious hot food, and clean up afterwards.',
-        ['Personal chef and service staff at your home', 'Freshly cooked hot rotis, pooris, and special sabzis', 'Traditional brass or bone-china dining setup', 'Complete cleaning after the dinner']
+        '/images/royal-thali.jpg',
+        'Enjoy authentic halwai-cooked pure vegetarian food right in your home. Our master cooks and courteous service team bring fresh ingredients, cook delicious hot food, and clean up afterwards.',
+        ['Personal chef and service staff at your home', 'Freshly cooked hot rotis, pooris, paneer sabzis & dal', 'Traditional brass or fine dining setup', 'Complete cleaning after the dinner']
       )}
 
       {currentPage === 'buffet' && renderServiceDetailView(
         'buffet', 
         'Royal Indian Buffet Catering', 
-        'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&q=80&w=1200',
-        'Make your feast unforgettable with our royal buffet setup. We serve warm gravies in royal brass and copper handis, with live roti tandoors and fresh salad displays.',
+        '/images/buffet-setup.jpg',
+        'Make your feast unforgettable with our royal pure-veg buffet setup. We serve warm gravies in gleaming brass and copper handis, with live roti tandoors, refreshing drink dispensers, and fresh salad displays.',
         ['Traditional copper and brass food warmers', 'Live tandoor making hot naan, roti, and kulcha', 'Wide spread of salads, raita, papad, and chutneys', 'Regular food refills so nothing runs out']
       )}
 
       {currentPage === 'live-counters' && renderServiceDetailView(
         'live-counters', 
         'Live Chaat & Hot Food Stalls', 
-        'https://images.unsplash.com/photo-1537047902294-62a40c20a6ae?auto=format&fit=crop&q=80&w=1200',
-        'Bring the exciting taste of Indian street food to your event! We set up clean, live stalls for Delhi Golgappe, crispy Tikki, Pav Bhaji, hot Dosas, and fresh Jalebi.',
-        ['Delhi style Golgappe with 5 types of flavored water', 'Crispy Aloo Tikki with sweet and green chutney', 'Live tandoor and hot snacks counter', 'Live Jalebi and Rabdi station']
+        '/images/live-pav-bhaji.jpg',
+        'Bring the exciting taste of hygienic Indian street food to your event! We set up clean, live stalls for Delhi Golgappe, Dahi Puri, Pav Bhaji, Paper Masala Dosas, and fresh Desi Ghee Jalebi.',
+        ['Delhi style Golgappe with 5 types of chilled flavored water', 'Royal Dahi Puri Chaat with sweet and green chutneys', 'Live tawa Pav Bhaji & South Indian Masala Dosa', 'Live hot Jalebi, Rabdi & Stuffed Mango Kulfi station']
       )}
 
       {currentPage === 'decor' && renderServiceDetailView(
         'decor', 
         'Mandap & Event Decoration', 
         'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=1200',
-        'Our decoration team creates beautiful floral mandaps, fairy light backdrops, and elegant stage seating to make your wedding and pooja look grand and festive.',
-        ['Fresh marigold, rose, and orchid floral setups', 'Beautiful warm lighting and fairy lights', 'Traditional brass diyas and rangoli welcome', 'Comfortable seating and royal sofa setups']
+        'Our decoration team creates beautiful floral mandaps, fairy light backdrops, traditional rangoli welcomes, and elegant stage seating to make your wedding and puja look grand and festive.',
+        ['Fresh marigold, rose, and orchid floral setups', 'Beautiful warm lighting and fairy lights', 'Traditional brass diyas and floral rangoli welcome', 'Comfortable seating and royal sofa setups']
       )}
 
       {currentPage === 'planning' && renderServiceDetailView(
         'planning', 
         'Complete Event Management', 
-        'https://images.unsplash.com/photo-1478147427282-58a87a120781?auto=format&fit=crop&q=80&w=1200',
-        'From venue decoration to guest hospitality and catering, we handle every detail so you can enjoy the celebration with your family stress-free.',
-        ['Step-by-step event schedule and coordination', 'Dedicated coordinator on venue all day', 'Smooth management of food, sound, and lighting', 'Guest assistance and warm welcoming service']
+        'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=1200',
+        'From venue decoration to guest hospitality, pure veg catering, and non-alcoholic welcome lounges, we handle every detail so you can enjoy the celebration with your family stress-free.',
+        ['Step-by-step event schedule and coordination', 'Dedicated coordinator at venue all day', 'Smooth management of food, drinks, sound, and lighting', 'Guest assistance and warm welcoming service']
       )}
 
       {currentPage === 'outdoor' && renderServiceDetailView(
         'outdoor', 
         'Lawn & Farmhouse Catering', 
-        'https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&q=80&w=1200',
-        'Planning a celebration in an open garden or farmhouse? We set up complete mobile kitchens and live stalls, serving hot and fresh food under the open sky.',
-        ['Complete outdoor kitchen setup with clean drinking water', 'Weather-proof live food stalls and tandoor', 'Trained service team for big outdoor lawns', 'Clean and tidy waste management']
+        '/images/royal-feast-brass.jpg',
+        'Planning a celebration in an open garden or farmhouse? We set up complete pure-veg mobile kitchens, live stalls, and chilled drink counters under the open sky.',
+        ['Complete outdoor kitchen setup with clean RO drinking water', 'Weather-proof live food stalls, tandoor & drink dispensers', 'Trained service team for large outdoor lawns', 'Clean and tidy waste management']
       )}
 
       {/* Categories details alias pages */}
       {currentPage === 'reception' && renderServiceDetailView(
         'reception', 
         'Grand Reception & Welcome Lounges', 
-        'https://images.unsplash.com/photo-1505232458627-58b6f4816f6a?auto=format&fit=crop&q=80&w=1200',
-        'Welcome your guests in style with refreshing welcome drinks, hot kebabs, paneer tikka, and a royal dinner buffet designed for evening receptions.',
-        ['Traditional Kesar Thandai and fresh fruit mocktails', 'Hot paneer tikkas and kebabs served on tables', 'Grand stage and backdrop setup', 'Polite hospitality staff welcoming guests']
+        '/images/mango-welcome.jpg',
+        'Welcome your guests in style with refreshing non-alcoholic welcome drinks, sizzling tandoori paneer tikka, crispy veg starters, and a royal pure-veg dinner buffet designed for evening receptions.',
+        ['Traditional Kesar Thandai, Rose Sharbat & fresh fruit mocktails', 'Hot paneer tikka and veg tandoori snacks served fresh', 'Grand stage, floral lighting, and backdrop setup', 'Polite hospitality staff welcoming every guest']
       )}
 
       {currentPage === 'engagement' && renderServiceDetailView(
         'engagement', 
         'Roka & Ring Ceremony', 
         'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=1200',
-        'Start your new journey with a sweet celebration. We provide festive decoration, high-tea snacks, live chaat stalls, and a royal family lunch or dinner.',
-        ['Flower ring ceremony backdrop', 'Sweet hampers and traditional mithai display', 'Fresh snacks and live counters', 'Family dining table arrangements']
+        'Start your new journey with a sweet celebration. We provide festive decoration, high-tea snacks, kulhad chai & mocktails, live chaat stalls, and a royal family lunch or dinner.',
+        ['Flower ring ceremony backdrop & stage', 'Sweet hampers and traditional mithai display', 'Fresh veg snacks, drinks, and live counters', 'Family dining table arrangements']
       )}
 
       {currentPage === 'anniversary' && renderServiceDetailView(
         'anniversary', 
         'Anniversary & Milestone Parties', 
-        'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&q=80&w=1200',
-        'Celebrate your silver, golden, or annual wedding anniversary with close friends and family. Enjoy special traditional dishes and soulful hospitality.',
-        ['Custom cake cutting and floral stage', 'Special family favorite dishes prepared by Maharaj', 'Warm and respectful table service', 'Memorable photo backdrop setup']
+        '/images/veg-curry-handis.jpg',
+        'Celebrate your silver, golden, or annual wedding anniversary with close friends and family. Enjoy special pure-veg traditional dishes, eggless cake cutting, and soulful hospitality.',
+        ['Eggless custom cake cutting and floral stage', 'Family favorite pure-veg dishes prepared by our Maharaj', 'Warm and respectful table service', 'Memorable photo backdrop setup']
       )}
 
       {currentPage === 'festival' && renderServiceDetailView(
         'festival', 
         'Festivals, Dandiya & Community Pujas', 
-        'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=1200',
-        'Celebrate Diwali, Navratri Dandiya, Holi, or Ganesh Utsav with pure satvik food prepared without onion-garlic if needed, full of festive spirit.',
-        ['Special 100% pure Satvik or Jain food options', 'Live festive sweets like Gujiya, Jalebi, and Halwa', 'Traditional festive theme decor with flowers and diyas', 'Large crowd management with fast buffet lines']
+        '/images/rangoli-decor.jpg',
+        'Celebrate Diwali, Navratri Dandiya, Holi, or Ganesh Utsav with pure satvik food prepared without onion-garlic if needed, paired with festive thandai, jalebi, and traditional decor.',
+        ['Special 100% pure Satvik or Jain food options', 'Live festive sweets like Jalebi, Rasmalai & Kheer', 'Festive Kesar Thandai, Badam Milk & Rangoli welcome', 'Large crowd management with fast buffet lines']
       )}
 
       {currentPage === 'private-dinner' && renderServiceDetailView(
         'private-dinner', 
         'Griha Pravesh & Puja Feast', 
-        'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=1200',
-        'Celebrate housewarmings, Havans, and Satyanarayan Pujas with pure, sanctified satvik food prepared with utmost devotion, desi ghee, and hygiene.',
-        ['Pure Desi Ghee Satvik preparation (no onion/garlic on request)', 'Traditional Pangat or Buffet dining setup', 'Prasad and pure sweets preparation', 'Complete post-event cleaning of your home']
+        '/images/royal-thali.jpg',
+        'Celebrate housewarmings, Havans, and Satyanarayan Pujas with pure, sanctified satvik food prepared with utmost devotion, pure cow desi ghee, and strict hygiene.',
+        ['Pure Desi Ghee Satvik preparation (no onion/garlic on request)', 'Traditional Pangat or Buffet dining setup', 'Prasad, dry-fruit kheer, and pure sweets preparation', 'Complete post-event cleaning of your home']
       )}
 
       {/* Render Specific Blog post subpages */}
@@ -2049,7 +2401,9 @@ export default function App() {
               <li><a href="#home" onClick={() => handleNavigation('home')}>Home</a></li>
               <li><a href="#about" onClick={() => handleNavigation('about-page')}>About Us</a></li>
               <li><a href="#services" onClick={() => handleNavigation('services-page')}>Services</a></li>
-              <li><a href="#menu" onClick={() => handleNavigation('menu')}>Food Menu</a></li>
+              <li><a href="#menu" onClick={() => handleNavigation('menu')}>Pure Veg Menu</a></li>
+              <li><a href="#beverages" onClick={() => handleNavigation('beverages')}>Drinks &amp; Mocktails</a></li>
+              <li><a href="#packages" onClick={() => handleNavigation('packages')}>Catering Packages</a></li>
               <li><a href="#gallery" onClick={() => handleNavigation('gallery')}>Photo Gallery</a></li>
               <li><button type="button" className="footer-link-btn" onClick={() => handleNavigation('privacy')}>Privacy Policy</button></li>
               <li><button type="button" className="footer-link-btn" onClick={() => handleNavigation('terms')}>Terms of Service</button></li>
