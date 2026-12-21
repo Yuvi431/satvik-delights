@@ -3,20 +3,15 @@ import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
 import { 
   Heart, Briefcase, Gift, Sparkles, UtensilsCrossed, Flame, Palette, Calendar, Compass, 
   Award, Gem, Leaf, Eye, Clock, ShieldCheck, Check, ChevronRight, ChevronLeft, 
-  ChevronDown, Phone, Mail, MapPin, CalendarDays, MessageSquare, 
+  ChevronDown, Phone, Mail, MapPin, CalendarDays, 
   ArrowRight, ArrowLeft, Star, CheckCircle, Menu, X, CircleDot,
-  FileText, Cookie, Coffee, CupSoda, Citrus, Milk, Droplets, Ban, Copy, ExternalLink
+  FileText, Cookie, Coffee, CupSoda, Citrus, Milk, Droplets, Ban
 } from 'lucide-react';
 import satvikLogo from './assets/satvik-logo.png';
 import SeoHead from './components/SeoHead';
+import WhatsAppModal, { WhatsAppIcon } from './components/WhatsAppModal';
 import { PAGE_ROUTES } from './data/seo-config';
-import {
-  validateIndianPhone,
-  validateEmail,
-  getTodayISO,
-  formatWhatsAppEnquiry,
-  buildWhatsAppUrl,
-} from './utils/whatsappEnquiry';
+import { WHATSAPP_CONTACTS } from './utils/whatsappEnquiry';
 
 // --- Static Data Mockups ---
 const SERVICES = [
@@ -226,7 +221,7 @@ const FAQS = [
   { q: "Do you handle complete wedding decoration & planning?", a: "Yes, we provide full wedding and event decoration including fresh flower mandaps, rangoli welcomes, lighting, stage backdrops, and complete hospitality management." },
   { q: "How early should we book our event?", a: "For wedding dates and auspicious muhurats, we recommend booking 2 to 6 months in advance to reserve your preferred date and chef team." },
   { q: "Can we do a food tasting before booking?", a: "Yes, we happily arrange menu tasting sessions for you and your family to finalize your favorite dishes, sweets, and welcome drinks with our head chef." },
-  { q: "How is per-plate pricing calculated?", a: "Pricing depends on your guest count, selected dishes, number of live food/drink counters, and decor requirements. Share your event details in our booking form for a customized transparent quote." }
+  { q: "How is per-plate pricing calculated?", a: "Pricing depends on your guest count, selected dishes, number of live food/drink counters, and decor requirements. Message us on WhatsApp or call our team for a customized transparent quote." }
 ];
 
 const BLOG_ARTICLES = [
@@ -307,27 +302,8 @@ export default function App() {
   // Accordion FAQ State
   const [faqIdx, setFaqIdx] = useState(null);
 
-  // Footer Newsletter honest status notice (no email provider configured yet)
-  const [newsletterNotice, setNewsletterNotice] = useState(false);
-
-  // Multi-step wizard booking form states
-  const [formStep, setFormStep] = useState(1);
-  const [formErrors, setFormErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [whatsappHandoff, setWhatsappHandoff] = useState(null);
-  const [copiedEnquiry, setCopiedEnquiry] = useState(false);
-  const [formData, setFormData] = useState({
-    eventType: '',
-    eventDate: '',
-    guestCount: '',
-    venue: '',
-    diningStyles: [],
-    decorRequired: '',
-    fullName: '',
-    email: '',
-    phone: '',
-    customRequests: ''
-  });
+  // Simple WhatsApp number selection popup state
+  const [waModalOpen, setWaModalOpen] = useState(false);
 
   // --- Effects ---
 
@@ -402,8 +378,12 @@ export default function App() {
     };
   }, [isHomeRoute, loaderVisible]);
 
-  // Scroll to top or hash section on route changes
+  // Scroll to top or hash section on route changes; redirect legacy /#contact to /contact
   useEffect(() => {
+    if (location.pathname === '/' && location.hash === '#contact') {
+      navigate('/contact', { replace: true });
+      return;
+    }
     if (location.hash) {
       const id = location.hash.replace('#', '');
       setTimeout(() => {
@@ -413,7 +393,7 @@ export default function App() {
     } else {
       window.scrollTo(0, 0);
     }
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.hash, navigate]);
 
   // Keyboard support for Lightbox modal (Escape, ArrowLeft, ArrowRight)
   useEffect(() => {
@@ -455,160 +435,11 @@ export default function App() {
     setLightbox(prev => ({ ...prev, index: nextIdx }));
   };
 
-  // Form helpers
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (formErrors[name]) {
-      setFormErrors(prev => {
-        const next = { ...prev };
-        delete next[name];
-        return next;
-      });
-    }
-  };
-
-  const handleCheckboxChange = (e) => {
-    const { value, checked } = e.target;
-    setFormData(prev => {
-      const styles = [...prev.diningStyles];
-      if (checked) {
-        styles.push(value);
-      } else {
-        const index = styles.indexOf(value);
-        if (index > -1) styles.splice(index, 1);
-      }
-      return { ...prev, diningStyles: styles };
-    });
-  };
-
-  const validateStep = (step) => {
-    const errs = {};
-    if (step === 1) {
-      if (!formData.eventType) errs.eventType = 'Please select an event type.';
-      if (!formData.eventDate) {
-        errs.eventDate = 'Please select your event date.';
-      } else if (formData.eventDate < getTodayISO()) {
-        errs.eventDate = 'Event date cannot be in the past.';
-      }
-      const guests = Number(formData.guestCount);
-      if (!formData.guestCount || Number.isNaN(guests) || guests < 10) {
-        errs.guestCount = 'Please enter an estimated guest count (minimum 10).';
-      }
-    }
-    if (step === 2) {
-      if (!formData.decorRequired) {
-        errs.decorRequired = 'Please choose whether decoration is needed.';
-      }
-    }
-    if (step === 3) {
-      if (!formData.fullName.trim() || formData.fullName.trim().length < 2) {
-        errs.fullName = 'Please enter your full name.';
-      }
-      if (!formData.email.trim()) {
-        errs.email = 'Please enter your email address.';
-      } else if (!validateEmail(formData.email)) {
-        errs.email = 'Please enter a valid email address.';
-      }
-      if (!formData.phone.trim()) {
-        errs.phone = 'Please enter your mobile number.';
-      } else if (!validateIndianPhone(formData.phone)) {
-        errs.phone = 'Please enter a valid 10-digit Indian mobile number (e.g. +91 98101 23456).';
-      }
-    }
-    return errs;
-  };
-
-  const handlePrevStep = () => {
-    setFormErrors({});
-    setFormStep(prev => Math.max(1, prev - 1));
-  };
-
-  const handleNextStep = () => {
-    const errs = validateStep(formStep);
-    if (Object.keys(errs).length === 0) {
-      setFormErrors({});
-      setFormStep(prev => prev + 1);
-    } else {
-      setFormErrors(errs);
-    }
-  };
-
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    if (isSubmitting) return;
-
-    const errs1 = validateStep(1);
-    if (Object.keys(errs1).length > 0) {
-      setFormErrors(errs1);
-      setFormStep(1);
-      return;
-    }
-    const errs2 = validateStep(2);
-    if (Object.keys(errs2).length > 0) {
-      setFormErrors(errs2);
-      setFormStep(2);
-      return;
-    }
-    const errs3 = validateStep(3);
-    if (Object.keys(errs3).length > 0) {
-      setFormErrors(errs3);
-      return;
-    }
-
-    setFormErrors({});
-    setIsSubmitting(true);
-
-    const message = formatWhatsAppEnquiry(formData);
-    const url = buildWhatsAppUrl(message);
-
-    // Optional future backend endpoint via env var (not configured unless provided)
-    setTimeout(() => {
-      let popupBlocked = false;
-      try {
-        const opened = window.open(url, '_blank', 'noopener,noreferrer');
-        if (!opened || opened.closed || typeof opened.closed === 'undefined') {
-          popupBlocked = true;
-        }
-      } catch {
-        popupBlocked = true;
-      }
-
-      setWhatsappHandoff({ url, message, popupBlocked });
-      setCopiedEnquiry(false);
-      setIsSubmitting(false);
-    }, 250);
-  };
-
-  const handleCopyEnquiry = async () => {
-    if (!whatsappHandoff?.message) return;
-    try {
-      await navigator.clipboard.writeText(whatsappHandoff.message);
-      setCopiedEnquiry(true);
-      setTimeout(() => setCopiedEnquiry(false), 2500);
-    } catch {
-      setCopiedEnquiry(false);
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      eventType: '',
-      eventDate: '',
-      guestCount: '',
-      venue: '',
-      diningStyles: [],
-      decorRequired: '',
-      fullName: '',
-      email: '',
-      phone: '',
-      customRequests: ''
-    });
-    setFormErrors({});
-    setFormStep(1);
-    setWhatsappHandoff(null);
-    setCopiedEnquiry(false);
-    setIsSubmitting(false);
+  // Open the reusable WhatsApp number selection popup
+  const openWhatsAppModal = (e) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    setIsMobileMenuOpen(false);
+    setWaModalOpen(true);
   };
 
   // Switch navigation pages smoothly using real URLs
@@ -616,7 +447,13 @@ export default function App() {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
     setIsMobileMenuOpen(false);
 
-    if (['home', 'about', 'services', 'menu', 'beverages', 'packages', 'gallery', 'blog', 'contact'].includes(target)) {
+    if (target === 'contact') {
+      navigate('/contact');
+      setActiveLink('contact');
+      return;
+    }
+
+    if (['home', 'about', 'services', 'menu', 'beverages', 'packages', 'gallery', 'blog'].includes(target)) {
       const hash = target === 'home' ? '' : `#${target}`;
       if (!isHomeRoute) {
         navigate(`/${hash}`);
@@ -646,6 +483,162 @@ export default function App() {
     { id: 'festival', label: 'Festival & Community Puja Catering' },
     { id: 'private-dinner', label: 'Griha Pravesh & Puja Feast' },
   ];
+
+  // Reusable Contact & Direct WhatsApp Section (shared by /contact and homepage #contact)
+  const renderContactSection = ({ isStandalonePage = false } = {}) => (
+    <section className={`contact-section ${isStandalonePage ? 'contact-page-wrapper' : ''}`} id="contact">
+      <div className="container grid-2">
+        <div className="contact-info">
+          {isStandalonePage && (
+            <div style={{ marginBottom: '1.75rem' }}>
+              <Link className="btn btn-outline-dark btn-sm" to="/">
+                <ArrowLeft size={16} /> Return to Home
+              </Link>
+            </div>
+          )}
+          <span className="section-tag">WHATSAPP ENQUIRY &amp; CONTACT</span>
+          {isStandalonePage ? (
+            <h1 className="section-title">Book Your Catering &amp; Event</h1>
+          ) : (
+            <h2 className="section-title">Book Your Catering &amp; Event</h2>
+          )}
+          <p className="section-desc">
+            Every booking and enquiry is handled directly through WhatsApp — no wait, no middlemen. Choose either of our two verified WhatsApp numbers below to start a direct chat.
+          </p>
+
+          {/* Direct WhatsApp Quick-Connect Panel (Both Verified Numbers) */}
+          <div className="wa-direct-panel">
+            <h3>Chat Directly on WhatsApp</h3>
+            <p>Select either business WhatsApp number to open a direct conversation instantly.</p>
+            <div className="wa-direct-buttons">
+              {WHATSAPP_CONTACTS.map((contact) => (
+                <a
+                  key={contact.id}
+                  href={contact.waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="wa-direct-btn"
+                >
+                  <WhatsAppIcon size={16} />
+                  <span>{contact.display} ({contact.owner.split(' ')[0]})</span>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="info-list">
+            <div className="info-item">
+              <Phone />
+              <div>
+                <span>Call &amp; WhatsApp (Founders)</span>
+                <a href="tel:+919413345428" className="info-link">+91 9413345428 <span style={{ fontSize: '0.85rem', color: 'var(--color-gray-dark)', fontWeight: 400 }}>(Banwari Yadav)</span></a>
+                <a href="tel:+918079085977" className="info-link" style={{ marginTop: '0.4rem' }}>+91 8079085977 <span style={{ fontSize: '0.85rem', color: 'var(--color-gray-dark)', fontWeight: 400 }}>(Aman Yadav)</span></a>
+              </div>
+            </div>
+            <div className="info-item">
+              <Mail />
+              <div>
+                <span>Official Email</span>
+                <a href="mailto:satvikdelightcaterers@gmail.com" className="info-link">satvikdelightcaterers@gmail.com</a>
+              </div>
+            </div>
+            <div className="info-item">
+              <MapPin />
+              <div>
+                <span>Office &amp; Address</span>
+                <span className="info-text">Janta Colony, Jaipur, Rajasthan</span>
+              </div>
+            </div>
+            <div className="info-item">
+              <CalendarDays />
+              <div>
+                <span>Visiting Hours</span>
+                <span className="info-text">Mon - Sun: 09:00 AM - 09:00 PM IST</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="map-placeholder">
+            <iframe
+              title="Satvik Delights Jaipur Map Location"
+              src="https://maps.google.com/maps?q=Janta%20Colony,%20Jaipur,%20Rajasthan,%20India&t=&z=14&ie=UTF8&iwloc=&output=embed"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              allowFullScreen=""
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            ></iframe>
+            <div className="map-overlay-badge">
+              <div className="map-overlay-info">
+                <MapPin size={20} />
+                <div>
+                  <span>Janta Colony, Jaipur, Rajasthan</span>
+                  <small>We Plan • We Design • We Deliver Memories</small>
+                </div>
+              </div>
+              <a
+                href="https://maps.google.com/?q=Janta+Colony,+Jaipur,+Rajasthan,+India"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-gold btn-sm"
+                style={{ padding: '0.45rem 0.9rem', fontSize: '0.78rem' }}
+                onMouseEnter={() => setCursorHover(true)}
+                onMouseLeave={() => setCursorHover(false)}
+              >
+                Open in Maps <ArrowRight size={14} />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Direct WhatsApp Contact Card */}
+        <div className="contact-form-card wa-contact-card" id="formCard">
+          <div>
+            <h3 className="form-title">Chat With Us on WhatsApp</h3>
+            <p className="form-subtitle" style={{ marginBottom: 0 }}>
+              For bookings, menu customization, availability, and quotes, choose either of our verified WhatsApp numbers to start a direct chat.
+            </p>
+          </div>
+
+          <div className="wa-modal-options">
+            {WHATSAPP_CONTACTS.map((contact) => (
+              <a
+                key={contact.id}
+                href={contact.waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="wa-modal-option"
+              >
+                <span className="wa-modal-option-icon" aria-hidden="true">
+                  <WhatsAppIcon size={24} />
+                </span>
+                <span className="wa-modal-option-info">
+                  <span className="wa-modal-option-label">{contact.optionLabel}</span>
+                  <span className="wa-modal-option-number">{contact.display}</span>
+                  <span className="wa-modal-option-owner">
+                    {contact.owner} • {contact.role}
+                  </span>
+                </span>
+                <ArrowRight className="wa-modal-option-arrow" size={18} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="btn wa-cta-btn btn-full"
+            onClick={openWhatsAppModal}
+            onMouseEnter={() => setCursorHover(true)}
+            onMouseLeave={() => setCursorHover(false)}
+          >
+            <WhatsAppIcon size={18} />
+            Choose WhatsApp Number
+          </button>
+        </div>
+      </div>
+    </section>
+  );
 
   // Dedicated Detailed About Page
   const renderAboutPage = () => (
@@ -784,9 +777,13 @@ export default function App() {
             </div>
 
             <div style={{ marginTop: '3rem', display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-              <a href="/#contact" className="btn btn-gold btn-glow" onClick={(e) => handleNavigation('contact', e)}>
+              <button
+                type="button"
+                className="btn btn-gold btn-glow"
+                onClick={openWhatsAppModal}
+              >
                 Book This Service
-              </a>
+              </button>
               <a href="/#menu" className="btn btn-outline-dark" onClick={(e) => handleNavigation('menu', e)}>
                 Explore Pure Veg Menu
               </a>
@@ -858,7 +855,13 @@ export default function App() {
             </blockquote>
             <p>To book catering or discuss a customized pure vegetarian food menu for your wedding, reception, or family function, please contact our team today.</p>
             <div style={{ marginTop: '2.5rem', display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-              <a href="/#contact" className="btn btn-gold" onClick={(e) => handleNavigation('contact', e)}>Request a Quote</a>
+              <button
+                type="button"
+                className="btn btn-gold"
+                onClick={openWhatsAppModal}
+              >
+                Request a Quote
+              </button>
               <Link to="/services" className="btn btn-outline-dark">Explore Catering Services</Link>
             </div>
           </div>
@@ -962,7 +965,7 @@ export default function App() {
         <div className="legal-content-body">
           <div className="legal-section">
             <h3><span className="legal-section-num">1</span> Information We Collect</h3>
-            <p>When you contact us by phone, WhatsApp, or through our website booking form, we may collect the following basic details:</p>
+            <p>When you contact us by phone, email, or WhatsApp, we may collect the following basic details:</p>
             <ul className="legal-list">
               <li><CheckCircle size={16} /> <strong>Contact Details:</strong> Your full name, mobile number, WhatsApp number, and email address.</li>
               <li><CheckCircle size={16} /> <strong>Event Information:</strong> The type of function (Wedding, Ring Ceremony, Birthday, Griha Pravesh Puja, Corporate event), event date, and venue location in Jaipur or Rajasthan.</li>
@@ -1190,7 +1193,7 @@ export default function App() {
               <li>
                 <CheckCircle size={16} />
                 <div>
-                  <strong>No Hidden Tracking:</strong> We do not store your booking form entries in cookies or send them to third-party advertising trackers. Form details stay only in temporary page memory until you choose to open WhatsApp.
+                  <strong>No Hidden Tracking:</strong> We do not use advertising trackers or third-party tracking cookies. Clicking a WhatsApp button lets you choose one of our two verified WhatsApp numbers directly.
                 </div>
               </li>
             </ul>
@@ -1334,15 +1337,15 @@ export default function App() {
             >
               Insights
             </a>
-            <a 
-              href="/#contact" 
-              className={`nav-link ${isHomeRoute && activeLink === 'contact' ? 'active' : ''}`}
-              onClick={(e) => handleNavigation('contact', e)}
+            <Link 
+              to="/contact" 
+              className={`nav-link ${currentPath === '/contact' ? 'active' : ''}`}
+              onClick={() => setIsMobileMenuOpen(false)}
               onMouseEnter={() => setCursorHover(true)} 
               onMouseLeave={() => setCursorHover(false)}
             >
               Contact
-            </a>
+            </Link>
           </nav>
 
           <div className="nav-actions">
@@ -1381,9 +1384,9 @@ export default function App() {
                   We plan, we design, we deliver memories. Providing premier wedding &amp; engagement planning, royal pure veg catering, corporate events, and social gatherings in Janta Colony, Jaipur, Rajasthan.
                 </p>
                 <div className="hero-ctas">
-                  <a href="#contact" className="btn btn-gold btn-glow" onClick={() => handleNavigation('contact')} onMouseEnter={() => setCursorHover(true)} onMouseLeave={() => setCursorHover(false)}>
+                  <button type="button" className="btn btn-gold btn-glow" onClick={openWhatsAppModal} onMouseEnter={() => setCursorHover(true)} onMouseLeave={() => setCursorHover(false)}>
                     Book Your Event
-                  </a>
+                  </button>
                   <a href="tel:+919413345428" className="btn btn-outline-dark" onMouseEnter={() => setCursorHover(true)} onMouseLeave={() => setCursorHover(false)}>
                     Call: +91 9413345428
                   </a>
@@ -1849,9 +1852,13 @@ export default function App() {
                   <h4>Custom Live Beverage Counter for Your Celebration</h4>
                   <p>Want a themed Kesar Thandai cart, fresh fruit juice dispenser station, chilled soft-drink cooler, or traditional clay-kulhad chai stall? We tailor every drink counter to your guest count and season.</p>
                 </div>
-                <a href="#contact" className="btn btn-gold" onClick={() => handleNavigation('contact')}>
+                <button
+                  type="button"
+                  className="btn btn-gold"
+                  onClick={openWhatsAppModal}
+                >
                   Customize Drink Menu <ArrowRight size={16} />
-                </a>
+                </button>
               </div>
             </div>
           </section>
@@ -1883,13 +1890,13 @@ export default function App() {
                         <li key={i}><Check /> <span>{feat}</span></li>
                       ))}
                     </ul>
-                    <a
-                      href="#contact"
+                    <button
+                      type="button"
                       className={`btn btn-full ${pkg.featured ? 'btn-gold btn-glow' : 'btn-outline-dark'}`}
-                      onClick={() => handleNavigation('contact')}
+                      onClick={openWhatsAppModal}
                     >
                       Get Quote for {pkg.name}
-                    </a>
+                    </button>
                   </div>
                 </div>
               ))}
@@ -2040,19 +2047,18 @@ export default function App() {
               <h2 className="cta-headline">Planning an Event in Jaipur or Rajasthan?</h2>
               <p className="cta-subtext">Contact Banwari Yadav (+91 9413345428) or Aman Yadav (+91 8079085977) to discuss your food menu, decor, and event arrangements.</p>
               <div className="cta-actions">
-                <a href="#contact" className="btn btn-gold btn-glow" onClick={() => handleNavigation('contact')} onMouseEnter={() => setCursorHover(true)} onMouseLeave={() => setCursorHover(false)}>
+                <button type="button" className="btn btn-gold btn-glow" onClick={openWhatsAppModal} onMouseEnter={() => setCursorHover(true)} onMouseLeave={() => setCursorHover(false)}>
                   Request a Quote
-                </a>
-                <a 
-                  href="https://wa.me/919413345428" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                </button>
+                <button
+                  type="button"
                   className="btn btn-outline"
-                  onMouseEnter={() => setCursorHover(true)} 
+                  onClick={openWhatsAppModal}
+                  onMouseEnter={() => setCursorHover(true)}
                   onMouseLeave={() => setCursorHover(false)}
                 >
-                  <Phone /> WhatsApp Us
-                </a>
+                  <WhatsAppIcon size={16} /> WhatsApp Us
+                </button>
               </div>
             </div>
           </section>
@@ -2064,9 +2070,9 @@ export default function App() {
                 <span className="section-tag">COMMON QUESTIONS</span>
                 <h2 className="section-title">Frequently Asked Questions</h2>
                 <p className="section-desc">Got questions about our food, catering, or event booking? Here are quick answers. You can also call us directly.</p>
-                <a href="#contact" className="btn btn-outline-dark" onClick={() => handleNavigation('contact')} onMouseEnter={() => setCursorHover(true)} onMouseLeave={() => setCursorHover(false)}>
+                <button type="button" className="btn btn-outline-dark" onClick={openWhatsAppModal} onMouseEnter={() => setCursorHover(true)} onMouseLeave={() => setCursorHover(false)}>
                   Ask a Question
-                </a>
+                </button>
               </div>
 
               <div className="faq-accordion">
@@ -2122,375 +2128,15 @@ export default function App() {
             </div>
           </section>
 
-          {/* Contact Form Section */}
-          <section className="contact-section" id="contact">
-            <div className="container grid-2">
-              <div className="contact-info">
-                <span className="section-tag">GET IN TOUCH</span>
-                <h2 className="section-title">Book Your Catering &amp; Event</h2>
-                <p className="section-desc">Talk to our team about your upcoming event. We will help you select the best pure veg menu and provide a quick estimate.</p>
-
-                <div className="info-list">
-                  <div className="info-item">
-                    <Phone />
-                    <div>
-                      <span>Call &amp; WhatsApp (Founders)</span>
-                      <a href="tel:+919413345428" className="info-link">+91 9413345428 <span style={{ fontSize: '0.85rem', color: 'var(--color-gray-dark)', fontWeight: 400 }}>(Banwari Yadav)</span></a>
-                      <a href="tel:+918079085977" className="info-link" style={{ marginTop: '0.4rem' }}>+91 8079085977 <span style={{ fontSize: '0.85rem', color: 'var(--color-gray-dark)', fontWeight: 400 }}>(Aman Yadav)</span></a>
-                    </div>
-                  </div>
-                  <div className="info-item">
-                    <Mail />
-                    <div>
-                      <span>Official Email</span>
-                      <a href="mailto:satvikdelightcaterers@gmail.com" className="info-link">satvikdelightcaterers@gmail.com</a>
-                    </div>
-                  </div>
-                  <div className="info-item">
-                    <MapPin />
-                    <div>
-                      <span>Office &amp; Address</span>
-                      <span className="info-text">Janta Colony, Jaipur, Rajasthan</span>
-                    </div>
-                  </div>
-                  <div className="info-item">
-                    <CalendarDays />
-                    <div>
-                      <span>Visiting Hours</span>
-                      <span className="info-text">Mon - Sun: 09:00 AM - 09:00 PM IST</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="map-placeholder">
-                  <iframe 
-                    title="Satvik Delights Jaipur Map Location"
-                    src="https://maps.google.com/maps?q=Janta%20Colony,%20Jaipur,%20Rajasthan,%20India&t=&z=14&ie=UTF8&iwloc=&output=embed"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  ></iframe>
-                  <div className="map-overlay-badge">
-                    <div className="map-overlay-info">
-                      <MapPin size={20} />
-                      <div>
-                        <span>Janta Colony, Jaipur, Rajasthan</span>
-                        <small>We Plan • We Design • We Deliver Memories</small>
-                      </div>
-                    </div>
-                    <a 
-                      href="https://maps.google.com/?q=Janta+Colony,+Jaipur,+Rajasthan,+India" 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className="btn btn-gold btn-sm"
-                      style={{ padding: '0.45rem 0.9rem', fontSize: '0.78rem' }}
-                      onMouseEnter={() => setCursorHover(true)} 
-                      onMouseLeave={() => setCursorHover(false)}
-                    >
-                      Open in Maps <ArrowRight size={14} />
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Booking Form Wizard */}
-              <div className="contact-form-card" id="formCard">
-                <h3 className="form-title">Book Catering &amp; Events</h3>
-                <p className="form-subtitle">Fill in your event details below — we will format your enquiry for WhatsApp (+91 94133 45428) so you can send it instantly.</p>
-                
-                {!whatsappHandoff ? (
-                  <form onSubmit={handleFormSubmit} noValidate>
-                    {Object.keys(formErrors).length > 0 && (
-                      <div className="form-error-summary" role="alert">
-                        Please fix the highlighted field{Object.keys(formErrors).length > 1 ? 's' : ''} before continuing.
-                      </div>
-                    )}
-
-                    {/* Step 1: Event Details */}
-                    <div className={`form-step ${formStep === 1 ? 'active' : ''}`}>
-                      <div className="step-badge">Step 1 of 3: Event Details</div>
-                      
-                      <div className="form-group">
-                        <label htmlFor="eventType">What event are you planning? *</label>
-                        <select
-                          id="eventType"
-                          name="eventType"
-                          value={formData.eventType}
-                          onChange={handleInputChange}
-                          className={formErrors.eventType ? 'input-invalid' : ''}
-                          aria-invalid={Boolean(formErrors.eventType)}
-                          required
-                        >
-                          <option value="" disabled>Select event type...</option>
-                          <option value="wedding">Wedding &amp; Engagements</option>
-                          <option value="birthday">Birthday Parties</option>
-                          <option value="corporate">Corporate Events</option>
-                          <option value="private">Social Gatherings (Griha Pravesh &amp; Pujas)</option>
-                          <option value="buffet">Catering Service (Royal Buffet &amp; Live Stalls)</option>
-                          <option value="other">Other Family Celebration</option>
-                        </select>
-                        {formErrors.eventType && <span className="field-error" role="alert">{formErrors.eventType}</span>}
-                      </div>
-
-                      <div className="grid-2-form">
-                        <div className="form-group">
-                          <label htmlFor="eventDate">Event Date *</label>
-                          <input
-                            type="date"
-                            id="eventDate"
-                            name="eventDate"
-                            min={getTodayISO()}
-                            value={formData.eventDate}
-                            onChange={handleInputChange}
-                            className={formErrors.eventDate ? 'input-invalid' : ''}
-                            aria-invalid={Boolean(formErrors.eventDate)}
-                            required
-                          />
-                          {formErrors.eventDate && <span className="field-error" role="alert">{formErrors.eventDate}</span>}
-                        </div>
-                        <div className="form-group">
-                          <label htmlFor="guestCount">Estimated Guests *</label>
-                          <input
-                            type="number"
-                            id="guestCount"
-                            name="guestCount"
-                            placeholder="e.g. 250"
-                            min="10"
-                            value={formData.guestCount}
-                            onChange={handleInputChange}
-                            className={formErrors.guestCount ? 'input-invalid' : ''}
-                            aria-invalid={Boolean(formErrors.guestCount)}
-                            required
-                          />
-                          {formErrors.guestCount && <span className="field-error" role="alert">{formErrors.guestCount}</span>}
-                        </div>
-                      </div>
-
-                      <div className="form-group">
-                        <label htmlFor="venue">Venue / Location (Optional)</label>
-                        <input
-                          type="text"
-                          id="venue"
-                          name="venue"
-                          placeholder="e.g. Vaishali Nagar / Janta Colony, Jaipur"
-                          value={formData.venue}
-                          onChange={handleInputChange}
-                        />
-                      </div>
-
-                      <button 
-                        type="button" 
-                        className="btn btn-gold btn-full btn-next" 
-                        onClick={handleNextStep}
-                        onMouseEnter={() => setCursorHover(true)} 
-                        onMouseLeave={() => setCursorHover(false)}
-                      >
-                        Next: Food &amp; Decor <ArrowRight />
-                      </button>
-                    </div>
-
-                    {/* Step 2: Custom Preferences */}
-                    <div className={`form-step ${formStep === 2 ? 'active' : ''}`}>
-                      <div className="step-badge">Step 2 of 3: Food &amp; Decor Setup</div>
-
-                      <div className="form-group">
-                        <label>Food &amp; Catering Style (Select all that apply)</label>
-                        <div className="checkbox-group">
-                          <label className="checkbox-label">
-                            <input type="checkbox" name="diningStyles" value="plated" checked={formData.diningStyles.includes('plated')} onChange={handleCheckboxChange} /> Royal Sit-Down Dinner (Pangat)
-                          </label>
-                          <label className="checkbox-label">
-                            <input type="checkbox" name="diningStyles" value="buffet" checked={formData.diningStyles.includes('buffet')} onChange={handleCheckboxChange} /> Grand Royal Buffet
-                          </label>
-                          <label className="checkbox-label">
-                            <input type="checkbox" name="diningStyles" value="live-counters" checked={formData.diningStyles.includes('live-counters')} onChange={handleCheckboxChange} /> Live Chaat &amp; Stalls
-                          </label>
-                          <label className="checkbox-label">
-                            <input type="checkbox" name="diningStyles" value="beverages" checked={formData.diningStyles.includes('beverages')} onChange={handleCheckboxChange} /> Non-Alcoholic Welcome Drinks &amp; Thandai Counter
-                          </label>
-                          <label className="checkbox-label">
-                            <input type="checkbox" name="diningStyles" value="jain" checked={formData.diningStyles.includes('jain')} onChange={handleCheckboxChange} /> Jain / Satvik (No Onion &amp; Garlic)
-                          </label>
-                        </div>
-                      </div>
-
-                      <div className="form-group">
-                        <label htmlFor="decorRequired">Do you also need flower and stage decoration? *</label>
-                        <select
-                          id="decorRequired"
-                          name="decorRequired"
-                          value={formData.decorRequired}
-                          onChange={handleInputChange}
-                          className={formErrors.decorRequired ? 'input-invalid' : ''}
-                          aria-invalid={Boolean(formErrors.decorRequired)}
-                          required
-                        >
-                          <option value="" disabled>Choose option...</option>
-                          <option value="yes">Yes, need full flower decoration and stage setup</option>
-                          <option value="no">No, catering food only</option>
-                          <option value="discuss">Will discuss on phone call</option>
-                        </select>
-                        {formErrors.decorRequired && <span className="field-error" role="alert">{formErrors.decorRequired}</span>}
-                      </div>
-
-                      <div className="form-actions-step">
-                        <button 
-                          type="button" 
-                          className="btn btn-outline-dark btn-prev" 
-                          onClick={handlePrevStep}
-                          onMouseEnter={() => setCursorHover(true)} 
-                          onMouseLeave={() => setCursorHover(false)}
-                        >
-                          <ArrowLeft /> Back
-                        </button>
-                        <button 
-                          type="button" 
-                          className="btn btn-gold btn-next" 
-                          onClick={handleNextStep}
-                          onMouseEnter={() => setCursorHover(true)} 
-                          onMouseLeave={() => setCursorHover(false)}
-                        >
-                          Next: Contact Details <ArrowRight />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Step 3: Contact details */}
-                    <div className={`form-step ${formStep === 3 ? 'active' : ''}`}>
-                      <div className="step-badge">Step 3 of 3: Your Contact Details</div>
-
-                      <div className="form-group">
-                        <label htmlFor="fullName">Your Full Name *</label>
-                        <input
-                          type="text"
-                          id="fullName"
-                          name="fullName"
-                          placeholder="e.g. Rajesh Sharma"
-                          value={formData.fullName}
-                          onChange={handleInputChange}
-                          className={formErrors.fullName ? 'input-invalid' : ''}
-                          aria-invalid={Boolean(formErrors.fullName)}
-                          required
-                        />
-                        {formErrors.fullName && <span className="field-error" role="alert">{formErrors.fullName}</span>}
-                      </div>
-
-                      <div className="grid-2-form">
-                        <div className="form-group">
-                          <label htmlFor="email">Email Address *</label>
-                          <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="e.g. rajesh.sharma@gmail.com"
-                            value={formData.email}
-                            onChange={handleInputChange}
-                            className={formErrors.email ? 'input-invalid' : ''}
-                            aria-invalid={Boolean(formErrors.email)}
-                            required
-                          />
-                          {formErrors.email && <span className="field-error" role="alert">{formErrors.email}</span>}
-                        </div>
-                        <div className="form-group">
-                          <label htmlFor="phone">Indian Mobile Number *</label>
-                          <input
-                            type="tel"
-                            id="phone"
-                            name="phone"
-                            placeholder="e.g. +91 98101 23456"
-                            value={formData.phone}
-                            onChange={handleInputChange}
-                            className={formErrors.phone ? 'input-invalid' : ''}
-                            aria-invalid={Boolean(formErrors.phone)}
-                            required
-                          />
-                          {formErrors.phone && <span className="field-error" role="alert">{formErrors.phone}</span>}
-                        </div>
-                      </div>
-
-                      <div className="form-group">
-                        <label htmlFor="customRequests">Special Food Requests (Jain food, no onion-garlic, live sweets, etc.)</label>
-                        <textarea id="customRequests" name="customRequests" placeholder="Write any specific requirements like Jain food, extra live counters, or menu preferences..." rows="3" value={formData.customRequests} onChange={handleInputChange}></textarea>
-                      </div>
-
-                      <div className="form-actions-step">
-                        <button 
-                          type="button" 
-                          className="btn btn-outline-dark btn-prev" 
-                          onClick={handlePrevStep}
-                          disabled={isSubmitting}
-                          onMouseEnter={() => setCursorHover(true)} 
-                          onMouseLeave={() => setCursorHover(false)}
-                        >
-                          <ArrowLeft /> Back
-                        </button>
-                        <button 
-                          type="submit" 
-                          className="btn btn-gold btn-glow"
-                          disabled={isSubmitting}
-                          onMouseEnter={() => setCursorHover(true)} 
-                          onMouseLeave={() => setCursorHover(false)}
-                        >
-                          {isSubmitting ? 'Preparing WhatsApp...' : 'Continue to WhatsApp'} <MessageSquare size={16} />
-                        </button>
-                      </div>
-                    </div>
-                  </form>
-                ) : (
-                  <div className="form-success-message active" role="status">
-                    <div className="success-icon"><MessageSquare /></div>
-                    <h3>Enquiry Ready for WhatsApp</h3>
-
-                    <div className="whatsapp-handoff-note">
-                      <strong>One final step:</strong> Your enquiry has <strong>not</strong> been sent automatically. Please press the <strong>Send</strong> button inside WhatsApp (+91 94133 45428) to deliver your enquiry to our team.
-                    </div>
-
-                    {whatsappHandoff.popupBlocked && (
-                      <div className="whatsapp-handoff-warning" role="alert">
-                        Your browser blocked the WhatsApp popup automatically. Please use the <strong>Open WhatsApp</strong> button below, or copy the message and send it manually to +91 94133 45428.
-                      </div>
-                    )}
-
-                    <pre className="whatsapp-message-preview">{whatsappHandoff.message}</pre>
-
-                    <div className="handoff-actions">
-                      <a
-                        href={whatsappHandoff.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-gold btn-sm"
-                      >
-                        <ExternalLink size={15} /> Open WhatsApp
-                      </a>
-                      <button
-                        type="button"
-                        className="btn btn-outline-dark btn-sm"
-                        onClick={handleCopyEnquiry}
-                      >
-                        <Copy size={15} /> {copiedEnquiry ? 'Copied!' : 'Copy Message'}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        onClick={resetForm}
-                      >
-                        Edit / New Enquiry
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
+          {/* Contact Form Section (shared component with /contact) */}
+          {renderContactSection({ isStandalonePage: false })}
         </>
         } />
 
-        {/* Dedicated Overview Pages */}
+        {/* Dedicated Overview & Contact Pages */}
         <Route path="/about" element={renderAboutPage()} />
         <Route path="/services" element={renderServicesPage()} />
+        <Route path="/contact" element={renderContactSection({ isStandalonePage: true })} />
 
         {/* Individual SEO Service Detail Routes */}
         <Route path="/wedding-catering" element={renderServiceDetailView(
@@ -2625,14 +2271,14 @@ export default function App() {
           <Phone />
           <span>Call</span>
         </a>
-        <a href="https://wa.me/919413345428" target="_blank" rel="noopener noreferrer" className="sticky-action-item">
-          <MessageSquare />
+        <button type="button" onClick={openWhatsAppModal} className="sticky-action-item">
+          <WhatsAppIcon size={18} />
           <span>WhatsApp</span>
-        </a>
-        <a href="/#contact" className="sticky-action-item action-enquire" onClick={(e) => handleNavigation('contact', e)}>
+        </button>
+        <button type="button" className="sticky-action-item action-enquire" onClick={openWhatsAppModal}>
           <Calendar />
           <span>Enquire Now</span>
-        </a>
+        </button>
       </div>
 
       {/* Luxury Minimal Footer */}
@@ -2678,6 +2324,7 @@ export default function App() {
               <li><a href="/" onClick={(e) => handleNavigation('home', e)}>Home</a></li>
               <li><Link to="/about">About Us</Link></li>
               <li><Link to="/services">Services</Link></li>
+              <li><Link to="/contact">Contact Us</Link></li>
               <li><a href="/#menu" onClick={(e) => handleNavigation('menu', e)}>Pure Veg Menu</a></li>
               <li><a href="/#beverages" onClick={(e) => handleNavigation('beverages', e)}>Drinks &amp; Mocktails</a></li>
               <li><a href="/#packages" onClick={(e) => handleNavigation('packages', e)}>Catering Packages</a></li>
@@ -2705,22 +2352,15 @@ export default function App() {
           {/* Col 4 */}
           <div className="footer-col">
             <h3>Stay Updated</h3>
-            <p className="newsletter-sub">Subscribe to get our latest food menu updates and festival catering offers.</p>
-            <form
-              className="newsletter-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setNewsletterNotice(true);
-              }}
+            <p className="newsletter-sub">Message us on WhatsApp for our latest food menu updates and festival catering offers.</p>
+            <button
+              type="button"
+              className="btn btn-gold btn-sm wa-footer-btn"
+              onClick={openWhatsAppModal}
             >
-              <input type="email" placeholder="Your Email Address" aria-label="Email Address for newsletter" required />
-              <button type="submit" aria-label="Subscribe"><ArrowRight size={18} /></button>
-            </form>
-            {newsletterNotice && (
-              <p role="status" style={{ fontSize: '0.78rem', color: 'var(--color-gold-dark)', marginTop: '0.75rem', lineHeight: 1.5 }}>
-                Online newsletter sign-up is not active yet. Call or WhatsApp <a href="https://wa.me/919413345428" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>+91 94133 45428</a> for latest menu updates.
-              </p>
-            )}
+              <WhatsAppIcon size={16} />
+              Get Updates on WhatsApp
+            </button>
           </div>
         </div>
 
@@ -2771,6 +2411,12 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Reusable WhatsApp Number Selection Popup */}
+      <WhatsAppModal
+        isOpen={waModalOpen}
+        onClose={() => setWaModalOpen(false)}
+      />
     </>
   );
 }

@@ -7,6 +7,7 @@ export const PAGE_ROUTES = {
   home: '/',
   'about-page': '/about',
   'services-page': '/services',
+  contact: '/contact',
   wedding: '/wedding-catering',
   corporate: '/corporate-catering',
   birthday: '/birthday-catering',
@@ -61,6 +62,15 @@ export const SEO_PAGES = {
     type: 'website',
     robots: 'index, follow',
     breadcrumb: [{ name: 'Home', url: '/' }, { name: 'Services', url: '/services' }],
+  },
+  '/contact': {
+    title: 'Contact & WhatsApp Enquiry | Satvik Delights Jaipur',
+    description:
+      'Send your pure vegetarian catering or event enquiry directly on WhatsApp (+91 94133 45428 or +91 80790 85977). Visit Janta Colony, Jaipur.',
+    image: DEFAULT_OG_IMAGE,
+    type: 'website',
+    robots: 'index, follow',
+    breadcrumb: [{ name: 'Home', url: '/' }, { name: 'Contact', url: '/contact' }],
   },
   '/wedding-catering': {
     title: 'Pure Veg Wedding Catering in Jaipur | Satvik Delights',
