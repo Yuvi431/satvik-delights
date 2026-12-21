@@ -740,22 +740,26 @@ section {
 
 .trust-container {
   display: flex;
-  justify-content: space-around;
+  justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 2rem;
+  flex-wrap: nowrap;
+  gap: 1.25rem;
 }
 
 .trust-item {
   text-align: center;
+  flex: 1;
+  min-width: 0;
 }
 
 .trust-number {
   font-family: var(--font-serif);
-  font-size: 2.8rem;
+  font-size: 1.85rem;
+  line-height: 1.25;
   font-weight: 500;
   color: var(--color-gold-dark);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
+  white-space: nowrap;
 }
 
 .trust-label {
@@ -778,7 +782,17 @@ section {
   }
   .trust-container {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+  }
+  .trust-number {
+    font-size: clamp(1.25rem, 5.2vw, 1.75rem);
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .trust-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.08rem;
   }
 }
 

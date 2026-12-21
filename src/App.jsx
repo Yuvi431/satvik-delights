@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import { 
   Heart, Briefcase, Gift, Sparkles, UtensilsCrossed, Flame, Palette, Calendar, Compass, 
@@ -307,6 +307,9 @@ export default function App() {
   // Accordion FAQ State
   const [faqIdx, setFaqIdx] = useState(null);
 
+  // Footer Newsletter honest status notice (no email provider configured yet)
+  const [newsletterNotice, setNewsletterNotice] = useState(false);
+
   // Multi-step wizard booking form states
   const [formStep, setFormStep] = useState(1);
   const [formErrors, setFormErrors] = useState({});
@@ -325,11 +328,6 @@ export default function App() {
     phone: '',
     customRequests: ''
   });
-
-  // --- Refs ---
-  const trustSectionRef = useRef(null);
-  const trustCounterRan = useRef(false);
-  const [counters, setCounters] = useState({ events: 0, menus: 0, chefs: 0, executions: 0 });
 
   // --- Effects ---
 
@@ -382,41 +380,11 @@ export default function App() {
     return () => window.removeEventListener('mousemove', trackMouse);
   }, []);
 
-  // Initialize Intersection Observers for Counter
+  // Initialize Intersection Observer for reveal cards
   useEffect(() => {
     if (!isHomeRoute || loaderVisible) return;
 
     const observerOptions = { threshold: 0.2 };
-    const counterObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting && !trustCounterRan.current) {
-          trustCounterRan.current = true;
-          const targets = { events: 500, menus: 150, chefs: 99, executions: 100 };
-          const duration = 2000;
-          const stepsCount = duration / 16;
-          
-          let currentStep = 0;
-          const interval = setInterval(() => {
-            currentStep++;
-            setCounters({
-              events: Math.min(Math.ceil((targets.events / stepsCount) * currentStep), targets.events),
-              menus: Math.min(Math.ceil((targets.menus / stepsCount) * currentStep), targets.menus),
-              chefs: Math.min(Math.ceil((targets.chefs / stepsCount) * currentStep), targets.chefs),
-              executions: Math.min(Math.ceil((targets.executions / stepsCount) * currentStep), targets.executions)
-            });
-
-            if (currentStep >= stepsCount) {
-              clearInterval(interval);
-            }
-          }, 16);
-        }
-      });
-    }, observerOptions);
-
-    if (trustSectionRef.current) {
-      counterObserver.observe(trustSectionRef.current);
-    }
-
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -430,7 +398,6 @@ export default function App() {
     revealElements.forEach(el => revealObserver.observe(el));
 
     return () => {
-      counterObserver.disconnect();
       revealObserver.disconnect();
     };
   }, [isHomeRoute, loaderVisible]);
@@ -1463,27 +1430,27 @@ export default function App() {
             </div>
           </section>
 
-          {/* Trust Bar */}
-          <section className="trust-bar" ref={trustSectionRef}>
+          {/* Service Highlights Bar (non-numeric, verified offerings — avoids unverified/0+ counters) */}
+          <section className="trust-bar" aria-label="Key catering highlights">
             <div className="container trust-container">
               <div className="trust-item">
-                <h4 className="trust-number">{counters.events}+</h4>
-                <p className="trust-label">Events Served</p>
+                <p className="trust-number">Pure Veg</p>
+                <p className="trust-label">Desi Ghee &amp; Satvik Kitchen</p>
               </div>
               <div className="trust-divider"></div>
               <div className="trust-item">
-                <h4 className="trust-number">{counters.menus}+</h4>
-                <p className="trust-label">Custom Menus Designed</p>
+                <p className="trust-number">Zero Alcohol</p>
+                <p className="trust-label">Family-Safe Drink Lounges</p>
               </div>
               <div className="trust-divider"></div>
               <div className="trust-item">
-                <h4 className="trust-number">{counters.chefs}+</h4>
-                <p className="trust-label">Gourmet Chefs Team</p>
+                <p className="trust-number">Custom Menus</p>
+                <p className="trust-label">Weddings, Pujas &amp; Corporate</p>
               </div>
               <div className="trust-divider"></div>
               <div className="trust-item">
-                <h4 className="trust-number">{counters.executions}%</h4>
-                <p className="trust-label">Hygienic Execution</p>
+                <p className="trust-number">Live Counters</p>
+                <p className="trust-label">Chaat, Tandoor &amp; Mocktails</p>
               </div>
             </div>
           </section>
@@ -2739,10 +2706,21 @@ export default function App() {
           <div className="footer-col">
             <h3>Stay Updated</h3>
             <p className="newsletter-sub">Subscribe to get our latest food menu updates and festival catering offers.</p>
-            <form className="newsletter-form" onSubmit={(e) => e.preventDefault()}>
+            <form
+              className="newsletter-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setNewsletterNotice(true);
+              }}
+            >
               <input type="email" placeholder="Your Email Address" aria-label="Email Address for newsletter" required />
               <button type="submit" aria-label="Subscribe"><ArrowRight size={18} /></button>
             </form>
+            {newsletterNotice && (
+              <p role="status" style={{ fontSize: '0.78rem', color: 'var(--color-gold-dark)', marginTop: '0.75rem', lineHeight: 1.5 }}>
+                Online newsletter sign-up is not active yet. Call or WhatsApp <a href="https://wa.me/919413345428" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>+91 94133 45428</a> for latest menu updates.
+              </p>
+            )}
           </div>
         </div>
 

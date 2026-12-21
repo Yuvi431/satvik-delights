@@ -36,9 +36,9 @@ const absImg = (path) => {
 
 export const SEO_PAGES = {
   '/': {
-    title: 'Satvik Delights | Pure Vegetarian Catering & Event Planning in Jaipur',
+    title: 'Satvik Delights | Pure Veg Catering & Events Jaipur',
     description:
-      '100% pure vegetarian, alcohol-free wedding catering, live food counters, non-alcoholic mocktails, and event planning in Janta Colony, Jaipur, Rajasthan. Jain & Satvik menus available.',
+      'Pure vegetarian, alcohol-free wedding catering, live food counters, mocktails, and event planning in Janta Colony, Jaipur. Jain & Satvik menus available.',
     image: DEFAULT_OG_IMAGE,
     type: 'website',
     robots: 'index, follow',
@@ -56,7 +56,7 @@ export const SEO_PAGES = {
   '/services': {
     title: 'Catering & Event Services in Jaipur | Satvik Delights',
     description:
-      'Explore pure vegetarian wedding catering, corporate events, birthday parties, live chaat stalls, floral mandap decor, and outdoor catering services across Jaipur and Rajasthan.',
+      'Pure vegetarian wedding catering, corporate buffets, birthday parties, live chaat stalls, floral mandap decor, and lawn catering across Jaipur.',
     image: absImg('/images/buffet-setup.jpg'),
     type: 'website',
     robots: 'index, follow',
@@ -133,9 +133,9 @@ export const SEO_PAGES = {
     ],
   },
   '/live-food-counters': {
-    title: 'Live Food Counters & Chaat Stalls in Jaipur | Satvik Delights',
+    title: 'Live Food Counters & Chaat Stalls Jaipur | Satvik Delights',
     description:
-      'Hygienic live vegetarian food counters for weddings and parties in Jaipur: Delhi Pani Puri, Dahi Puri, Pav Bhaji, Paper Masala Dosa, hot Jalebi-Rabdi, and Mango Kulfi.',
+      'Live vegetarian food counters in Jaipur: Delhi Pani Puri, Dahi Puri, Pav Bhaji, Paper Masala Dosa, hot Jalebi-Rabdi, and Mango Kulfi.',
     image: absImg('/images/live-pav-bhaji.jpg'),
     type: 'website',
     robots: 'index, follow',
@@ -259,9 +259,9 @@ export const SEO_PAGES = {
     ],
   },
   '/blog/pure-veg-wedding-menu': {
-    title: 'How to Plan the Perfect Pure Veg Wedding Menu | Satvik Delights',
+    title: 'Plan the Perfect Pure Veg Wedding Menu | Satvik Delights',
     description:
-      'A practical guide to planning a royal pure vegetarian Indian wedding menu with welcome drinks, live chaat stalls, paneer & dal mains, and traditional desi ghee sweets.',
+      'Guide to building a royal pure vegetarian wedding menu with welcome drinks, live chaat stalls, paneer & dal mains, and desi ghee sweets.',
     image: absImg('/images/royal-thali.jpg'),
     type: 'article',
     robots: 'index, follow',
