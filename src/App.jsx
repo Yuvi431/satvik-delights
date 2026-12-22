@@ -224,33 +224,6 @@ const FAQS = [
   { q: "How is per-plate pricing calculated?", a: "Pricing depends on your guest count, selected dishes, number of live food/drink counters, and decor requirements. Message us on WhatsApp or call our team for a customized transparent quote." }
 ];
 
-const BLOG_ARTICLES = [
-  { 
-    id: 'blog-1', 
-    date: "JULY 02, 2026 • WEDDING TIPS", 
-    title: "How to Plan the Perfect Pure Veg Wedding Menu", 
-    desc: "A simple guide to balancing welcome drinks, live chaat stalls, rich paneer & dal main courses, and traditional desi ghee sweets.", 
-    img: "/images/royal-thali.jpg",
-    content: "When planning an Indian wedding, the food is the heart of the celebration. Start by greeting guests with chilled traditional welcome drinks like Kesar Pista Thandai, Rose Sharbat, or fresh Alphonso mango coolers. For the evening, set up live interactive counters such as Delhi Pani Puri, sizzling Paneer Tikka, and Pav Bhaji so guests enjoy fresh food while mingling. In the main course, pair classics like Dal Makhani and Shahi Paneer with light seasonal sabzis, hot tandoori breads, and fragrant saffron vegetable biryani. Always conclude with hot Desi Ghee Jalebi, Malai Rabdi, and Rasmalai."
-  },
-  { 
-    id: 'blog-2', 
-    date: "JUNE 24, 2026 • FOOD SPECIALTIES", 
-    title: "Top 5 Live Counters Every Wedding Guest Loves", 
-    desc: "From crispy golgappas to sizzling pav bhaji and hot jalebi-rabdi, see why live vegetarian stalls make weddings unforgettable.", 
-    img: "/images/pani-puri.jpg",
-    content: "Live counters bring warmth, freshness, and excitement to any Indian wedding or family gathering. Guests love watching their food prepared fresh right before their eyes. Our top five crowd-pulling vegetarian stations are: 1. Delhi Golgappe & Dahi Puri Chaat with 5 flavored waters; 2. Sizzling Tandoori Paneer Tikka; 3. Live Paper Masala Dosa; 4. Butter-topped Mumbai Pav Bhaji; and 5. Hot Desi Ghee Jalebi with thick creamy Rabdi."
-  },
-  { 
-    id: 'blog-3', 
-    date: "MAY 18, 2026 • BEVERAGES & HOSPITALITY", 
-    title: "Best Non-Alcoholic Welcome Drinks for Weddings", 
-    desc: "Elevate your event with Kesar Pista Thandai, fresh fruit mocktails, chilled lassi, shakes, and steaming kulhad masala chai.", 
-    img: "/images/kesar-thandai.jpg",
-    content: "A great celebration does not need alcohol to feel festive and luxurious. Across Jaipur and Rajasthan, families delight guests of every age with rich, refreshing non-alcoholic drink counters. Serve chilled Kesar Pista Thandai and Rose Gulab Sharbat as guests arrive, keep fresh Mango Mint Coolers, Watermelon Freshers, and Masala Shikanji flowing during afternoon events, delight kids with Chocolate and Strawberry Milkshakes, and end winter nights with steaming Kulhad Masala Chai or Kashmiri Kahwa."
-  }
-];
-
 export default function App() {
   // --- Routing & View States ---
   const navigate = useNavigate();
@@ -327,7 +300,7 @@ export default function App() {
       setScrolled(window.scrollY > 50);
 
       if (isHomeRoute) {
-        const sections = ['home', 'about', 'services', 'menu', 'beverages', 'packages', 'gallery', 'blog', 'contact'];
+        const sections = ['home', 'about', 'services', 'menu', 'beverages', 'packages', 'gallery', 'contact'];
         let currentSection = 'home';
         
         for (const sectionId of sections) {
@@ -453,7 +426,7 @@ export default function App() {
       return;
     }
 
-    if (['home', 'about', 'services', 'menu', 'beverages', 'packages', 'gallery', 'blog'].includes(target)) {
+    if (['home', 'about', 'services', 'menu', 'beverages', 'packages', 'gallery'].includes(target)) {
       const hash = target === 'home' ? '' : `#${target}`;
       if (!isHomeRoute) {
         navigate(`/${hash}`);
@@ -835,48 +808,6 @@ export default function App() {
       </div>
     </section>
   );
-
-  // Individual Blog Article View
-  const renderBlogDetailView = (id) => {
-    const article = BLOG_ARTICLES.find(a => a.id === id);
-    if (!article) return renderNotFoundPage();
-
-    return (
-      <section className="blog-detail-view" style={{ padding: '10rem 0 6rem 0' }}>
-        <div className="container" style={{ maxWidth: '800px' }}>
-          <div className="page-back-wrap">
-            <Link className="btn btn-outline-dark btn-sm" to="/#blog">
-              <ArrowLeft size={16} /> Back to Insights
-            </Link>
-          </div>
-
-          <span className="section-tag">{article.date}</span>
-          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2rem, 5vw, 3rem)', color: 'var(--color-black)', margin: '1rem 0 2rem 0', lineHeight: '1.2' }}>{article.title}</h1>
-          
-          <img src={article.img} alt={article.title} style={{ width: '100%', height: '400px', objectFit: 'cover', borderRadius: '16px', marginBottom: '3rem' }} />
-          
-          <div className="blog-content-body" style={{ fontSize: '1.1rem', lineHeight: '1.9', color: 'var(--color-gray-dark)' }}>
-            <p style={{ marginBottom: '1.5rem' }}>{article.content}</p>
-            <p style={{ marginBottom: '1.5rem' }}>At Satvik Delights, we believe that food is the heart of every Indian celebration. We make sure every dish is prepared with fresh ingredients, pure desi ghee, and authentic spices with proper hygiene.</p>
-            <blockquote style={{ borderLeft: '3px solid var(--color-gold)', paddingLeft: '1.5rem', fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: '1.3rem', color: 'var(--color-black)', margin: '2.5rem 0' }}>
-              "Good food brings families together. When guests eat with a smile and give their blessings, that is our true reward."
-            </blockquote>
-            <p>To book catering or discuss a customized pure vegetarian food menu for your wedding, reception, or family function, please contact our team today.</p>
-            <div style={{ marginTop: '2.5rem', display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-              <button
-                type="button"
-                className="btn btn-gold"
-                onClick={openWhatsAppModal}
-              >
-                Request a Quote
-              </button>
-              <Link to="/services" className="btn btn-outline-dark">Explore Catering Services</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  };
 
   // --- Legal & Policy Layout Components ---
 
@@ -1335,15 +1266,6 @@ export default function App() {
               onMouseLeave={() => setCursorHover(false)}
             >
               Gallery
-            </a>
-            <a 
-              href="/#blog" 
-              className={`nav-link ${(isHomeRoute && activeLink === 'blog') || currentPath.startsWith('/blog/') ? 'active' : ''}`}
-              onClick={(e) => handleNavigation('blog', e)}
-              onMouseEnter={() => setCursorHover(true)} 
-              onMouseLeave={() => setCursorHover(false)}
-            >
-              Insights
             </a>
             <Link 
               to="/contact" 
@@ -2109,33 +2031,6 @@ export default function App() {
             </div>
           </section>
 
-          {/* Editorial Blog Section */}
-          <section className="blog-section" id="blog">
-            <div className="container text-center">
-              <span className="section-tag">OUR BLOG &amp; STORIES</span>
-              <h2 className="section-title">Indian Wedding &amp; Food Guides</h2>
-              <p className="section-lead">Helpful tips and guides on choosing wedding menus, live chaat stalls, and planning great family events.</p>
-            </div>
-
-            <div className="container grid-3 blog-grid">
-              {BLOG_ARTICLES.map((article) => (
-                <div key={article.id} className="blog-card reveal-card" onClick={() => setCurrentPage(article.id)} style={{ cursor: 'pointer' }}>
-                  <div className="blog-img-holder">
-                    <img src={article.img} alt={article.title} />
-                  </div>
-                  <div className="blog-body">
-                    <span className="blog-date">{article.date}</span>
-                    <h3>{article.title}</h3>
-                    <p>{article.desc}</p>
-                    <button className="blog-read-more" style={{ cursor: 'pointer' }}>
-                      Read More <ArrowRight />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
           {/* Contact Form Section (shared component with /contact) */}
           {renderContactSection({ isStandalonePage: false })}
         </>
@@ -2258,11 +2153,6 @@ export default function App() {
           'Celebrate housewarmings, Havans, and Satyanarayan Pujas with pure, sanctified satvik food prepared with utmost devotion, pure cow desi ghee, and strict hygiene.',
           ['Pure Desi Ghee Satvik preparation (no onion/garlic on request)', 'Traditional Pangat or Buffet dining setup', 'Prasad, dry-fruit kheer, and pure sweets preparation', 'Complete post-event cleaning of your home']
         )} />
-
-        {/* Blog Article Routes */}
-        <Route path="/blog/pure-veg-wedding-menu" element={renderBlogDetailView('blog-1')} />
-        <Route path="/blog/live-food-counters" element={renderBlogDetailView('blog-2')} />
-        <Route path="/blog/non-alcoholic-welcome-drinks" element={renderBlogDetailView('blog-3')} />
 
         {/* Legal & Policy Routes */}
         <Route path="/privacy-policy" element={renderPrivacyPolicy()} />

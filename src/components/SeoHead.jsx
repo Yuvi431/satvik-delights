@@ -49,7 +49,7 @@ export default function SeoHead({ isNotFound = false }) {
     setMeta('name', 'twitter:description', meta.description);
     setMeta('name', 'twitter:image', meta.image);
 
-    // Dynamic page-specific JSON-LD (BreadcrumbList / Service / Article)
+    // Dynamic page-specific JSON-LD (BreadcrumbList / Service)
     const dynamicId = 'satvik-dynamic-ld';
     const existing = document.getElementById(dynamicId);
     if (existing) existing.remove();
@@ -82,28 +82,6 @@ export default function SeoHead({ isNotFound = false }) {
         },
         description: meta.description,
         url: canonicalUrl,
-      });
-    }
-    if (meta.article) {
-      graph.push({
-        '@type': 'Article',
-        headline: meta.article.headline,
-        description: meta.description,
-        image: meta.article.image,
-        datePublished: meta.article.datePublished,
-        author: {
-          '@type': 'Organization',
-          name: SITE_NAME,
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: SITE_NAME,
-          logo: {
-            '@type': 'ImageObject',
-            url: `${SITE_URL}/satvik-logo.png`,
-          },
-        },
-        mainEntityOfPage: canonicalUrl,
       });
     }
 

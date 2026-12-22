@@ -22,9 +22,6 @@ export const PAGE_ROUTES = {
   engagement: '/engagement-catering',
   anniversary: '/anniversary-events',
   festival: '/festival-catering',
-  'blog-1': '/blog/pure-veg-wedding-menu',
-  'blog-2': '/blog/live-food-counters',
-  'blog-3': '/blog/non-alcoholic-welcome-drinks',
   privacy: '/privacy-policy',
   terms: '/terms-and-conditions',
   cookies: '/cookie-policy',
@@ -266,60 +263,6 @@ export const SEO_PAGES = {
       { name: 'Home', url: '/' },
       { name: 'Services', url: '/services' },
       { name: 'Festival Catering', url: '/festival-catering' },
-    ],
-  },
-  '/blog/pure-veg-wedding-menu': {
-    title: 'Plan the Perfect Pure Veg Wedding Menu | Satvik Delights',
-    description:
-      'Guide to building a royal pure vegetarian wedding menu with welcome drinks, live chaat stalls, paneer & dal mains, and desi ghee sweets.',
-    image: absImg('/images/royal-thali.jpg'),
-    type: 'article',
-    robots: 'index, follow',
-    article: {
-      headline: 'How to Plan the Perfect Pure Veg Wedding Menu',
-      datePublished: '2026-07-02',
-      image: absImg('/images/royal-thali.jpg'),
-    },
-    breadcrumb: [
-      { name: 'Home', url: '/' },
-      { name: 'Insights', url: '/#blog' },
-      { name: 'Pure Veg Wedding Menu Guide', url: '/blog/pure-veg-wedding-menu' },
-    ],
-  },
-  '/blog/live-food-counters': {
-    title: 'Top 5 Live Food Counters Every Wedding Guest Loves | Satvik Delights',
-    description:
-      'From Delhi Pani Puri and Dahi Puri to Tandoori Paneer Tikka, Pav Bhaji, and hot Desi Ghee Jalebi-Rabdi — discover the most popular vegetarian live counters.',
-    image: absImg('/images/pani-puri.jpg'),
-    type: 'article',
-    robots: 'index, follow',
-    article: {
-      headline: 'Top 5 Live Counters Every Wedding Guest Loves',
-      datePublished: '2026-06-24',
-      image: absImg('/images/pani-puri.jpg'),
-    },
-    breadcrumb: [
-      { name: 'Home', url: '/' },
-      { name: 'Insights', url: '/#blog' },
-      { name: 'Top 5 Live Counters', url: '/blog/live-food-counters' },
-    ],
-  },
-  '/blog/non-alcoholic-welcome-drinks': {
-    title: 'Best Non-Alcoholic Welcome Drinks for Weddings | Satvik Delights',
-    description:
-      'Alcohol-free welcome drink ideas for Indian weddings: Kesar Pista Thandai, Rose Sharbat, Mango Mint Coolers, chilled Malai Lassi, shakes, and Kulhad Masala Chai.',
-    image: absImg('/images/kesar-thandai.jpg'),
-    type: 'article',
-    robots: 'index, follow',
-    article: {
-      headline: 'Best Non-Alcoholic Welcome Drinks for Weddings',
-      datePublished: '2026-05-18',
-      image: absImg('/images/kesar-thandai.jpg'),
-    },
-    breadcrumb: [
-      { name: 'Home', url: '/' },
-      { name: 'Insights', url: '/#blog' },
-      { name: 'Non-Alcoholic Welcome Drinks', url: '/blog/non-alcoholic-welcome-drinks' },
     ],
   },
   '/privacy-policy': {
