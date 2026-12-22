@@ -748,14 +748,14 @@ export default function App() {
               <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', marginBottom: '1rem', color: 'var(--color-black)' }}>What is Included:</h2>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
                 {points.map((pt, i) => (
-                  <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', fontSize: '0.95rem' }}>
-                    <Check size={16} style={{ color: 'var(--color-gold-dark)' }} /> {pt}
+                  <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', fontSize: '0.95rem', lineHeight: '1.55' }}>
+                    <Check size={16} style={{ color: 'var(--color-gold-dark)', flexShrink: 0, marginTop: '3px' }} /> <span>{pt}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div style={{ marginTop: '3rem', display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
+            <div className="service-detail-actions">
               <button
                 type="button"
                 className="btn btn-gold btn-glow"
